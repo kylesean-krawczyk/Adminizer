@@ -45,4 +45,6 @@ export interface InviteUserData {
   organization_id?: string
   create_new_organization?: boolean
   new_organization_name?: string
+  /** Departments a User-role invitee will see. Omitted for admins (they see all). */
+  department_ids?: string[]
 }

@@ -59,12 +59,17 @@ const CollapsibleSidebar = () => {
     setExpandedSections(newExpanded)
   }
 
-  const { departmentStructure, departmentStructureLoading } = useVertical()
+  const { departmentStructure, departmentStructureLoading, canAccessDepartment } = useVertical()
+
+  // departmentStructure is already filtered by department access; filter the
+  // config fallbacks (used before it loads) the same way.
+  const permitted = <T extends { id: string; requiredRole?: string }>(items: T[]): T[] =>
+    items.filter(item => !!item.requiredRole || canAccessDepartment(item.id))
 
   // Use database-driven structure if available, fall back to config
   const primaryNav = departmentStructure?.documents || vertical.navigation.primaryNav || []
-  const coreDepartments = departmentStructure?.departments || vertical.navigation.departmentNav || []
-  const operationsCategories = departmentStructure?.operations || vertical.navigation.operationsNav || []
+  const coreDepartments = departmentStructure?.departments || permitted(vertical.navigation.departmentNav || [])
+  const operationsCategories = departmentStructure?.operations || permitted(vertical.navigation.operationsNav || [])
   const adminItems = departmentStructure?.admin || vertical.navigation.adminNav || []
 
   // Debug logging to verify department structure from database

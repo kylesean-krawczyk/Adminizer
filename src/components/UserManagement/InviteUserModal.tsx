@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { X, Mail, UserPlus, Copy, Check, Building2, Plus, AlertTriangle } from 'lucide-react'
 import { useUserManagement } from '../../hooks'
 import { useTerminology } from '../../hooks'
+import { useDepartmentOptions } from '../../hooks/useDepartmentOptions'
 import { supabase } from '../../lib/supabase'
+import DepartmentAccessPicker from './DepartmentAccessPicker'
 
 interface InviteUserModalProps {
   isOpen: boolean
@@ -55,6 +57,11 @@ const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClose }) =>
     create_new_organization: false,
     new_organization_name: ''
   })
+  const departmentOptions = useDepartmentOptions()
+  const [selectedDepartments, setSelectedDepartments] = useState<Set<string>>(new Set())
+  const [departmentError, setDepartmentError] = useState<string | null>(null)
+  // Users only see the departments chosen here; admins see everything.
+  const needsDepartments = formData.role === 'user' && !formData.create_new_organization
 
   useEffect(() => {
     const fetchOrganizations = async () => {
@@ -91,10 +98,18 @@ const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClose }) =>
       alert('Your organization is still loading. Please try again in a moment.')
       return
     }
+    if (needsDepartments && selectedDepartments.size === 0) {
+      setDepartmentError('Choose at least one department for this user.')
+      return
+    }
+    setDepartmentError(null)
     setLoading(true)
 
     try {
-      const invitation = await inviteUser(formData)
+      const invitation = await inviteUser({
+        ...formData,
+        department_ids: needsDepartments ? [...selectedDepartments] : undefined
+      })
       setInvitationSent(invitation)
       setFormData({
         email: '',
@@ -104,6 +119,7 @@ const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClose }) =>
         create_new_organization: false,
         new_organization_name: ''
       })
+      setSelectedDepartments(new Set())
     } catch (error) {
       alert('Failed to send invitation: ' + (error instanceof Error ? error.message : 'Unknown error'))
     } finally {
@@ -121,6 +137,8 @@ const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClose }) =>
       create_new_organization: false,
       new_organization_name: ''
     })
+    setSelectedDepartments(new Set())
+    setDepartmentError(null)
     setCopied(false)
     onClose()
   }
@@ -154,7 +172,7 @@ const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClose }) =>
       <div className="absolute inset-0 bg-black bg-opacity-50" onClick={handleClose} />
       
       <div className="relative w-full h-full flex items-center justify-center p-4">
-        <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
+        <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
           <div className="flex items-center justify-between p-6 border-b border-gray-200">
             <h2 className="text-xl font-semibold text-gray-900">
               {invitationSent ? 'Invitation Sent' : term('inviteUser', { capitalize: 'title' })}
@@ -296,6 +314,19 @@ const InviteUserModal: React.FC<InviteUserModalProps> = ({ isOpen, onClose }) =>
                     {term('user', { capitalize: 'first' })}s can view and manage documents. {term('admin', { capitalize: 'first' })}s can also invite and manage other {term('users')}.
                   </p>
                 </div>
+
+                {needsDepartments && (
+                  <DepartmentAccessPicker
+                    options={departmentOptions}
+                    selected={selectedDepartments}
+                    onChange={(next) => {
+                      setSelectedDepartments(next)
+                      if (next.size > 0) setDepartmentError(null)
+                    }}
+                    disabled={loading}
+                    error={departmentError}
+                  />
+                )}
 
                 {isSuperAdmin ? (
                   <div>

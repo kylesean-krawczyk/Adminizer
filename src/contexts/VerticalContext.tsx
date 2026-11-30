@@ -1,10 +1,12 @@
-import React, { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react'
 import { VerticalConfig, VerticalId, getVerticalConfig, initializeVerticalConfigs } from '../config'
 import { supabase } from '../lib/supabase'
 import { isDemoMode } from '../lib/demo'
 import { getCustomizationForVertical, applyCustomizationToVerticalConfig } from '../services/organizationCustomizationService'
 import { useDepartmentStructure } from '../hooks/useDepartmentStructure'
 import { SectionedDepartments } from '../utils/departmentMerger'
+import { getAccessControlledDepartmentIds, hasImplicitDepartmentAccess } from '../utils/departmentAccess'
+import { fetchMyDepartmentIds } from '../services/departmentAccessService'
 
 interface VerticalContextType {
   vertical: VerticalConfig
@@ -18,6 +20,10 @@ interface VerticalContextType {
   departmentStructure: SectionedDepartments | null
   departmentStructureLoading: boolean
   refetchDepartmentStructure: () => Promise<void>
+  /** True when the signed-in user only sees the departments granted to them (non-admins). */
+  departmentAccessRestricted: boolean
+  /** Whether the signed-in user may see a department (always true for admins). */
+  canAccessDepartment: (departmentId: string) => boolean
 }
 
 const VerticalContext = createContext<VerticalContextType | undefined>(undefined)
@@ -33,12 +39,14 @@ export const VerticalProvider: React.FC<VerticalProviderProps> = ({ children }) 
   const [error, setError] = useState<string | null>(null)
   const [customizationLoaded, setCustomizationLoaded] = useState(false)
   const [organizationId, setOrganizationId] = useState<string | undefined>(undefined)
+  // Departments the signed-in user may see. null = not restricted (admins, signed out, demo).
+  const [allowedDepartmentIds, setAllowedDepartmentIds] = useState<Set<string> | null>(null)
   // User whose configuration is currently loaded (null = signed out, undefined = not loaded yet)
   const loadedUserIdRef = useRef<string | null | undefined>(undefined)
 
   // Use department structure hook for database-driven department assignments
   const {
-    structure: departmentStructure,
+    structure: unfilteredDepartmentStructure,
     loading: departmentStructureLoading,
     refetch: refetchDepartmentStructure
   } = useDepartmentStructure({
@@ -47,6 +55,36 @@ export const VerticalProvider: React.FC<VerticalProviderProps> = ({ children }) 
     baseConfig: vertical,
     enabled: customizationLoaded
   })
+
+  const accessControlledIds = useMemo(() => getAccessControlledDepartmentIds(vertical), [vertical])
+
+  const canAccessDepartment = useCallback(
+    (departmentId: string) => allowedDepartmentIds === null || allowedDepartmentIds.has(departmentId),
+    [allowedDepartmentIds]
+  )
+
+  // Navigation, dashboard and every other consumer read this filtered structure,
+  // so a restricted user never receives departments they were not granted.
+  const departmentStructure = useMemo<SectionedDepartments | null>(() => {
+    if (!unfilteredDepartmentStructure || allowedDepartmentIds === null) {
+      return unfilteredDepartmentStructure
+    }
+
+    const isPermitted = (dept: { id: string; requiredRole?: string }, sectionIsDepartmental: boolean) => {
+      if (dept.requiredRole) return true // role-gated items keep their existing role checks
+      if (sectionIsDepartmental || accessControlledIds.has(dept.id)) {
+        return allowedDepartmentIds.has(dept.id)
+      }
+      return true
+    }
+
+    return {
+      documents: unfilteredDepartmentStructure.documents.filter(d => isPermitted(d, false)),
+      departments: unfilteredDepartmentStructure.departments.filter(d => isPermitted(d, true)),
+      operations: unfilteredDepartmentStructure.operations.filter(d => isPermitted(d, true)),
+      admin: unfilteredDepartmentStructure.admin.filter(d => isPermitted(d, false))
+    }
+  }, [unfilteredDepartmentStructure, allowedDepartmentIds, accessControlledIds])
 
   const applyCustomizations = async (
     baseConfig: VerticalConfig,
@@ -180,6 +218,7 @@ export const VerticalProvider: React.FC<VerticalProviderProps> = ({ children }) 
       setLoading(true)
       setError(null)
       setCustomizationLoaded(false)
+      setAllowedDepartmentIds(null)
 
       if (isDemoMode) {
         const storedVertical = localStorage.getItem('demo_vertical') as VerticalId
@@ -209,7 +248,7 @@ export const VerticalProvider: React.FC<VerticalProviderProps> = ({ children }) 
 
       const { data: userProfile, error: profileError } = await supabase
         .from('user_profiles')
-        .select('active_vertical, organization_id')
+        .select('active_vertical, organization_id, role, is_super_admin')
         .eq('id', user.id)
         .maybeSingle()
 
@@ -239,6 +278,11 @@ export const VerticalProvider: React.FC<VerticalProviderProps> = ({ children }) 
 
       // Store organization ID in state for department structure hook
       setOrganizationId(currentOrgId || undefined)
+
+      // Non-admins only see departments granted to them (enforced again by RLS).
+      if (!hasImplicitDepartmentAccess(userProfile)) {
+        setAllowedDepartmentIds(await fetchMyDepartmentIds(user.id))
+      }
 
       if (userProfile.organization_id) {
         try {
@@ -322,6 +366,8 @@ export const VerticalProvider: React.FC<VerticalProviderProps> = ({ children }) 
 
       // Drop the previous user's organization so their departments never show for the next user.
       setOrganizationId(undefined)
+      // Show no departments until the next user's access has loaded.
+      setAllowedDepartmentIds(new Set())
       // Defer: awaiting Supabase calls inside this callback can deadlock the auth client.
       setTimeout(() => {
         loadVerticalFromOrganization()
@@ -375,7 +421,9 @@ export const VerticalProvider: React.FC<VerticalProviderProps> = ({ children }) 
     customizationLoaded,
     departmentStructure,
     departmentStructureLoading,
-    refetchDepartmentStructure
+    refetchDepartmentStructure,
+    departmentAccessRestricted: allowedDepartmentIds !== null,
+    canAccessDepartment
   }
 
   if (loading) {

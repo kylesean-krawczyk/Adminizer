@@ -53,8 +53,12 @@ const navToDepartmentButton = (item: NavigationItem): DepartmentButton => ({
 })
 
 export function useVerticalDashboard(): UseVerticalDashboardReturn {
-  const { vertical, departmentStructure } = useVertical()
+  const { vertical, departmentStructure, canAccessDepartment } = useVertical()
   const dashboardConfig = vertical.dashboardConfig
+  // departmentStructure is already filtered by department access; the config
+  // fallbacks below (used before it loads) must be filtered the same way.
+  const permitted = <T extends { id: string; requiredRole?: string }>(items: T[]): T[] =>
+    items.filter(item => !!item.requiredRole || canAccessDepartment(item.id))
 
   console.log('[useVerticalDashboard] Department structure:', {
     hasStructure: !!departmentStructure,
@@ -101,11 +105,11 @@ export function useVerticalDashboard(): UseVerticalDashboardReturn {
 
   const coreDepartments: DepartmentButton[] = departmentStructure?.departments
     ? departmentStructure.departments.map(toDepartmentButton)
-    : dashboardConfig.coreDepartments
+    : permitted(dashboardConfig.coreDepartments)
 
   const operationsDepartments: DepartmentButton[] = departmentStructure?.operations
     ? departmentStructure.operations.map(toDepartmentButton)
-    : (vertical.navigation.operationsNav || []).map(navToDepartmentButton)
+    : permitted(vertical.navigation.operationsNav || []).map(navToDepartmentButton)
 
   const adminDepartments: DepartmentButton[] = departmentStructure?.admin
     ? departmentStructure.admin.map(toDepartmentButton)
@@ -134,7 +138,7 @@ export function useVerticalDashboard(): UseVerticalDashboardReturn {
     coreDepartments,
     operationsDepartments,
     adminDepartments,
-    additionalDepartments: dashboardConfig.additionalDepartments,
+    additionalDepartments: permitted(dashboardConfig.additionalDepartments),
     stats: dashboardConfig.stats,
     title: dashboardConfig.title,
     subtitle: dashboardConfig.subtitle,
