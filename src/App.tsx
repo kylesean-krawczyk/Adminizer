@@ -17,6 +17,7 @@ import OperationsPage from './components/Operations/OperationsPage'
 import OperationsLandingPage from './components/Operations/OperationsLandingPage'
 import DepartmentPage from './components/Departments/DepartmentPage'
 import SalesDepartmentPage from './components/Departments/SalesDepartmentPage'
+import DepartmentAccessGuard from './components/Departments/DepartmentAccessGuard'
 import UserManagementPage from './components/UserManagement/UserManagementPage'
 import InviteAcceptPage from './components/UserManagement/InviteAcceptPage'
 import OAuthCallbackPage from './components/OAuth/OAuthCallbackPage'
@@ -67,9 +68,9 @@ function App() {
                         <Route path="/documents" element={<DocumentList />} />
                         <Route path="/upload" element={<DocumentUpload />} />
                         <Route path="/operations" element={<OperationsLandingPage />} />
-                        <Route path="/operations/:category" element={<OperationsPage />} />
-                        <Route path="/department/:department" element={<DepartmentPage />} />
-                        <Route path="/department/sales" element={<SalesDepartmentPage />} />
+                        <Route path="/operations/:category" element={<DepartmentAccessGuard><OperationsPage /></DepartmentAccessGuard>} />
+                        <Route path="/department/:department" element={<DepartmentAccessGuard><DepartmentPage /></DepartmentAccessGuard>} />
+                        <Route path="/department/sales" element={<DepartmentAccessGuard><SalesDepartmentPage /></DepartmentAccessGuard>} />
                         <Route path="/users" element={<UserManagementPage />} />
                         <Route path="/oauth" element={<OAuthConnectionManager />} />
                         <Route path="/settings/features" element={<FeatureFlagsSettings />} />
