@@ -10,10 +10,10 @@ const OperationsLandingPage = () => {
   const { documents } = useDocuments()
   const { isAdmin } = useUserManagement()
   const { term } = useTerminology()
-  const { vertical } = useVertical()
+  const { vertical, canAccessDepartment } = useVertical()
 
   // Business operation categories (moved from Dashboard)
-  const businessCategories = [
+  const allBusinessCategories = [
     {
       id: 'hr',
       name: 'HR',
@@ -36,7 +36,7 @@ const OperationsLandingPage = () => {
     },
     {
       id: 'legal',
-      name: 'Legal',
+      name: 'Legal & Compliance',
       description: 'Legal Affairs & Compliance',
       icon: Scale,
       color: 'bg-gray-600 hover:bg-gray-700',
@@ -105,6 +105,9 @@ const OperationsLandingPage = () => {
       route: '/operations/it'
     }
   ]
+
+  // Only the operations areas this user was granted (admins see all)
+  const businessCategories = allBusinessCategories.filter(category => canAccessDepartment(category.id))
 
   const handleCategoryClick = (route: string) => {
     navigate(route)

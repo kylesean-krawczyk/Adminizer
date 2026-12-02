@@ -459,6 +459,10 @@ export const useUserManagement = () => {
   const inviteUser = async (inviteData: InviteUserData) => {
     if (!userProfile) throw new Error('User profile not found')
     const normalizedEmail = inviteData.email.trim().toLowerCase()
+    const departmentIds =
+      inviteData.role === 'user' && inviteData.department_ids && inviteData.department_ids.length > 0
+        ? inviteData.department_ids
+        : undefined
 
     const createInvitationDirectly = async (
       organizationId: string
@@ -486,7 +490,16 @@ export const useUserManagement = () => {
         .limit(1)
 
       if (existingInvitationError) throw existingInvitationError
-      if (existingInvitations && existingInvitations.length > 0) {
+      if (existingInvitations && existingInvitations.length > 0 && departmentIds) {
+        // Re-inviting with a department selection replaces the earlier pending
+        // invitation (invitations cannot be edited), so the new choice applies.
+        const { error: replaceError } = await supabase
+          .from('user_invitations')
+          .delete()
+          .eq('id', existingInvitations[0].id)
+          .eq('organization_id', organizationId)
+        if (replaceError) throw replaceError
+      } else if (existingInvitations && existingInvitations.length > 0) {
         const invitation = existingInvitations[0]
         return {
           invitation_id: invitation.id,
@@ -504,7 +517,8 @@ export const useUserManagement = () => {
           email: normalizedEmail,
           role: inviteData.role,
           organization_id: organizationId,
-          invited_by: userProfile.id
+          invited_by: userProfile.id,
+          ...(departmentIds ? { department_ids: departmentIds } : {})
         })
         .select('id, email, role, organization_id, token, expires_at')
         .single()
@@ -572,15 +586,25 @@ export const useUserManagement = () => {
     }
 
     try {
-      // Use the database function for better validation
-      const { data: rpcData, error } = await supabase.rpc('assign_user_to_organization', {
-        p_user_email: normalizedEmail,
-        p_organization_id: targetOrgId,
-        p_role: inviteData.role,
-        p_invited_by_user_id: userProfile.id
-      })
+      let data: InvitationCreationResult | null
+      let error: { message: string; code?: string } | null = null
 
-      let data = rpcData as InvitationCreationResult | null
+      if (departmentIds && targetOrgId) {
+        // The assign_user_to_organization RPC cannot store a department
+        // selection, so department-limited invitations are inserted directly
+        // (row level security checks the inviter is an admin of this org).
+        data = await createInvitationDirectly(targetOrgId)
+      } else {
+        // Use the database function for better validation
+        const rpcResult = await supabase.rpc('assign_user_to_organization', {
+          p_user_email: normalizedEmail,
+          p_organization_id: targetOrgId,
+          p_role: inviteData.role,
+          p_invited_by_user_id: userProfile.id
+        })
+        data = rpcResult.data as InvitationCreationResult | null
+        error = rpcResult.error
+      }
 
       if (error) {
         if (!targetOrgId || !isMissingAssignUserRpcError(error)) {

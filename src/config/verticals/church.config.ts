@@ -266,7 +266,7 @@ export const churchConfig: VerticalConfig = {
       { id: 'workflows', name: 'Staff Onboarding', icon: GitBranch, route: '/workflows', requiredRole: 'admin' },
       { id: 'hr', name: 'HR', icon: Users, route: '/operations/hr' },
       { id: 'accounting', name: 'Accounting', icon: Calculator, route: '/operations/accounting' },
-      { id: 'legal', name: 'Legal', icon: Scale, route: '/operations/legal' },
+      { id: 'legal', name: 'Legal & Compliance', icon: Scale, route: '/operations/legal' },
       { id: 'branding', name: 'Branding', icon: Megaphone, route: '/operations/branding' },
       { id: 'social-media', name: 'Social Media', icon: Megaphone, route: '/operations/social-media' },
       { id: 'communications', name: 'Communications', icon: Headphones, route: '/operations/communications' },

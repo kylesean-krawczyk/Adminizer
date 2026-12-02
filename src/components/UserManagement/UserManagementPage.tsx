@@ -1,10 +1,14 @@
-import { useState } from 'react'
-import { Users, UserPlus, Shield, Mail, CheckCircle, Clock, Key, History, LayoutGrid as Layout, Trash2, AlertTriangle, X } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Users, UserPlus, Shield, Mail, CheckCircle, Clock, Key, History, LayoutGrid as Layout, Trash2, AlertTriangle, X, Building2 } from 'lucide-react'
 import { useUserManagement } from '../../hooks'
 import { useTerminology } from '../../hooks'
 import { useRequestNotifications } from '../../hooks/useRequestNotifications'
+import { useDepartmentOptions } from '../../hooks/useDepartmentOptions'
+import { fetchOrganizationDepartmentAccess, setUserDepartmentIds } from '../../services/departmentAccessService'
+import { hasImplicitDepartmentAccess } from '../../utils/departmentAccess'
 import { format } from 'date-fns'
 import InviteUserModal from './InviteUserModal'
+import DepartmentAccessModal from './DepartmentAccessModal'
 import OrganizationSetup from './OrganizationSetup'
 import PermissionsManagementPanel from '../Permissions/PermissionsManagementPanel'
 import ToolAccessRequestsPanel from '../Permissions/ToolAccessRequestsPanel'
@@ -38,6 +42,22 @@ const UserManagementPage = () => {
   const [deleteModalUser, setDeleteModalUser] = useState<UserProfile | null>(null)
   const [deleteReason, setDeleteReason] = useState('')
   const [deletingUser, setDeletingUser] = useState(false)
+  const departmentOptions = useDepartmentOptions()
+  const [departmentAccess, setDepartmentAccess] = useState<Map<string, Set<string>>>(new Map())
+  const [departmentAccessUser, setDepartmentAccessUser] = useState<UserProfile | null>(null)
+
+  const loadDepartmentAccess = useCallback(async () => {
+    if (!isAdmin || !organization?.id) return
+    try {
+      setDepartmentAccess(await fetchOrganizationDepartmentAccess(organization.id))
+    } catch (err) {
+      console.error('Failed to load department access:', err)
+    }
+  }, [isAdmin, organization?.id])
+
+  useEffect(() => {
+    loadDepartmentAccess()
+  }, [loadDepartmentAccess, users])
 
   if (loading) {
     return (
@@ -139,6 +159,25 @@ const UserManagementPage = () => {
     } finally {
       setDeletingUser(false)
     }
+  }
+
+  const handleSaveDepartmentAccess = async (departmentIds: string[]) => {
+    if (!departmentAccessUser || !userProfile || !organization) return
+    await setUserDepartmentIds({
+      userId: departmentAccessUser.id,
+      organizationId: organization.id,
+      departmentIds,
+      actorId: userProfile.id
+    })
+    await loadDepartmentAccess()
+  }
+
+  const describeDepartmentAccess = (member: UserProfile) => {
+    if (hasImplicitDepartmentAccess(member)) return 'All (admin)'
+    const granted = departmentAccess.get(member.id)
+    if (!granted || granted.size === 0) return 'None'
+    const offered = departmentOptions.filter(option => granted.has(option.id)).length
+    return offered >= departmentOptions.length ? 'All' : `${offered} of ${departmentOptions.length}`
   }
 
   const handleCancelInvitation = async (invitationId: string) => {
@@ -296,6 +335,7 @@ const UserManagementPage = () => {
               <tr>
                 <th className="text-left py-3 px-6 font-semibold text-gray-900">{term('user', { capitalize: 'first' })}</th>
                 <th className="text-left py-3 px-6 font-semibold text-gray-900">Role</th>
+                <th className="text-left py-3 px-6 font-semibold text-gray-900">Departments</th>
                 <th className="text-left py-3 px-6 font-semibold text-gray-900">Status</th>
                 <th className="text-left py-3 px-6 font-semibold text-gray-900">Last Login</th>
                 <th className="text-left py-3 px-6 font-semibold text-gray-900">Joined</th>
@@ -330,8 +370,22 @@ const UserManagementPage = () => {
                     )}
                   </td>
                   <td className="py-4 px-6">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm text-gray-700">{describeDepartmentAccess(user)}</span>
+                      {!hasImplicitDepartmentAccess(user) && (
+                        <button
+                          onClick={() => setDepartmentAccessUser(user)}
+                          className="inline-flex items-center space-x-1 text-blue-600 hover:text-blue-700 text-sm"
+                        >
+                          <Building2 className="h-3.5 w-3.5" />
+                          <span>Edit</span>
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                  <td className="py-4 px-6">
                     <span className={`px-2 py-1 text-xs rounded-full ${
-                      user.is_active 
+                      user.is_active
                         ? 'bg-green-100 text-green-800' 
                         : 'bg-red-100 text-red-800'
                     }`}>
@@ -455,6 +509,16 @@ const UserManagementPage = () => {
         isOpen={inviteModalOpen}
         onClose={() => setInviteModalOpen(false)}
       />
+
+      {departmentAccessUser && (
+        <DepartmentAccessModal
+          user={departmentAccessUser}
+          options={departmentOptions}
+          initialSelection={departmentAccess.get(departmentAccessUser.id) || new Set()}
+          onClose={() => setDepartmentAccessUser(null)}
+          onSave={handleSaveDepartmentAccess}
+        />
+      )}
 
       {deleteModalUser && (
         <div className="fixed inset-0 z-50 overflow-y-auto">

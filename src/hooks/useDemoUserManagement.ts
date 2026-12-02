@@ -46,6 +46,7 @@ export interface InviteUserData {
   organization_id?: string
   create_new_organization?: boolean
   new_organization_name?: string
+  department_ids?: string[]
 }
 
 const demoUserProfile: UserProfile = {
