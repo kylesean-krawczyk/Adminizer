@@ -280,7 +280,10 @@ export const VerticalProvider: React.FC<VerticalProviderProps> = ({ children }) 
       setOrganizationId(currentOrgId || undefined)
 
       // Non-admins only see departments granted to them (enforced again by RLS).
-      if (!hasImplicitDepartmentAccess(userProfile)) {
+      // Only members of an organization are restricted: someone who has just
+      // signed up has no organization yet, and becomes its master admin in
+      // Organization Setup without this context reloading.
+      if (currentOrgId && !hasImplicitDepartmentAccess(userProfile)) {
         setAllowedDepartmentIds(await fetchMyDepartmentIds(user.id))
       }
 
