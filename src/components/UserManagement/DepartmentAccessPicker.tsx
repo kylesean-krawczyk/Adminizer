@@ -29,7 +29,8 @@ const DepartmentAccessPicker = ({ options, selected, onChange, disabled, error }
 
   const groups: Array<{ key: DepartmentOption['group']; title: string }> = [
     { key: 'departments', title: coreSectionTitle },
-    { key: 'operations', title: `${term('operations', { capitalize: 'first' })} Center` }
+    // Same heading the sidebar uses for this group
+    { key: 'operations', title: 'Operations Center' }
   ]
 
   return (
