@@ -30,6 +30,7 @@ import ThemePreview from './components/Settings/ThemePreview'
 import NotificationPreferencesPage from './components/Settings/NotificationPreferencesPage'
 import VerticalConfigurationSettings from './components/Settings/VerticalConfigurationSettings'
 import OrganizationCustomizationPage from './components/Settings/OrganizationCustomizationPage'
+import ToolRegistryAdminPage from './components/ToolRegistry/ToolRegistryAdminPage'
 import DepartmentLandingCustomizationPage from './components/Settings/DepartmentLandingCustomizationPage'
 import ChatWidget from './components/Chat/ChatWidget'
 import ToolRegistryPanel from './components/Dev/ToolRegistryPanel'
@@ -82,6 +83,7 @@ function App() {
                             <OrganizationCustomizationPage />
                           </ErrorBoundary>
                         } />
+                        <Route path="/settings/tool-registry" element={<ToolRegistryAdminPage />} />
                         <Route path="/settings/department-landing/:departmentId" element={
                           <ErrorBoundary fallbackMessage="The Department Customization page encountered an error. Please refresh or contact support if the problem persists.">
                             <DepartmentLandingCustomizationPage />
