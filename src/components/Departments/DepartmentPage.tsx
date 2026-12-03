@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { ArrowLeft, Settings, Lock } from 'lucide-react'
 import { useDocuments } from '../../hooks'
 import { useUserManagement } from '../../hooks'
@@ -12,14 +12,19 @@ import DynamicFeaturesList from './DynamicFeaturesList'
 import DynamicToolsList from './DynamicToolsList'
 import IntegrationToolsSection from './IntegrationToolsSection'
 import QuickActionsSection from './QuickActionsSection'
+import RegistryToolsSection from '../ToolRegistry/RegistryToolsSection'
+import { findDepartmentIdForPath } from '../../utils/departmentAccess'
 
 const DepartmentPage = () => {
   const { department } = useParams<{ department: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
   const { documents } = useDocuments()
   const { isAdmin } = useUserManagement()
   const { term } = useTerminology()
-  const { verticalId } = useVertical()
+  const { verticalId, vertical } = useVertical()
+  // URL slugs differ from department ids (e.g. /department/customer-support -> member-care)
+  const accessDepartmentId = findDepartmentIdForPath(vertical, location.pathname)
 
   console.log('[DepartmentPage] 🚀 Rendering with department ID:', department)
 
@@ -463,6 +468,9 @@ const DepartmentPage = () => {
           />
         </>
       )}
+
+      {/* Registry tools for this department (Phase 2) */}
+      <RegistryToolsSection departmentId={accessDepartmentId} color={config.color} />
 
       <DocumentActionsWidget
         category={department || ''}

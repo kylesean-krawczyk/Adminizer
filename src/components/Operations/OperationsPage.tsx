@@ -6,6 +6,7 @@ import OAuthIntegrationCard from './OAuthIntegrationCard'
 import IntegrationEditModal from './IntegrationEditModal'
 import CorporateStatusWidget from './CorporateStatusWidget'
 import DocumentActionsWidget from './DocumentActionsWidget'
+import RegistryToolsSection from '../ToolRegistry/RegistryToolsSection'
 import { useState, useEffect } from 'react'
 
 const OperationsPage = () => {
@@ -146,14 +147,8 @@ const OperationsPage = () => {
           url: 'https://www.docusign.com',
           category: 'E-Signature'
         },
-        {
-          name: 'E-Verify',
-          description: 'Employment eligibility verification system',
-          url: 'https://www.e-verify.gov',
-          category: 'Compliance',
-          supportsOAuth: false,
-          note: 'Government system for verifying employee work authorization'
-        },
+        // E-Verify moved to the tool registry (migration 20261203120000) and
+        // is shown by RegistryToolsSection below.
         {
           name: 'Arizona Corporate Commission',
           description: 'State corporate filing and compliance portal',
@@ -515,6 +510,9 @@ const OperationsPage = () => {
           ))}
         </div>
       </div>
+
+      {/* Registry tools for this Operations Center area (Phase 2) */}
+      <RegistryToolsSection departmentId={category || null} color={config.color} />
 
       {/* Quick Actions */}
       <div className="bg-white rounded-lg shadow p-6">
