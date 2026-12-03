@@ -7,6 +7,7 @@ import IntegrationEditModal from './IntegrationEditModal'
 import CorporateStatusWidget from './CorporateStatusWidget'
 import DocumentActionsWidget from './DocumentActionsWidget'
 import RegistryToolsSection from '../ToolRegistry/RegistryToolsSection'
+import ComplianceSection from '../Compliance/ComplianceSection'
 import { useState, useEffect } from 'react'
 
 const OperationsPage = () => {
@@ -415,6 +416,9 @@ const OperationsPage = () => {
       {category === 'legal' && (
         <CorporateStatusWidget />
       )}
+
+      {/* Compliance items for this Operations Center area (Phase 3) */}
+      <ComplianceSection departmentId={category || null} />
 
       {/* Quick Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
