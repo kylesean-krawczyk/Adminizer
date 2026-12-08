@@ -323,9 +323,10 @@ const CollapsibleSidebar = () => {
         <Menu className="h-5 w-5" />
       </button>
 
-      {/* Mobile Overlay */}
+      {/* Mobile Overlay: above the fixed dev banner and the menu button (both
+          z-50), which otherwise cover the first item (Document Center). */}
       {isMobileOverlay && (
-        <div className="md:hidden fixed inset-0 z-40">
+        <div className="md:hidden fixed inset-0 z-[60]">
           <div className="absolute inset-0 bg-black/50" onClick={toggleMobileOverlay} />
           <div className="relative w-80 h-full bg-white shadow-xl">
             <SidebarContent />
