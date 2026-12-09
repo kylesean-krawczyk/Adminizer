@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Dev checks 1–7 passed; production release in progress (practice mode) |
+| Status | Live on production with sending on; last check (7:00 scheduled run) on 2026-12-10 |
 | Risk | Medium: sends real emails to staff and adds two database tables; no existing data is changed |
 | Branch | chg-0002-expiration-notifications |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/35 |
@@ -211,7 +211,19 @@ Run on 2026-12-09:
 | 7. History | **Pass**: one item's history shows Practice rows, then a 60-day reminder (due Jan 9, 2027: 31 days away, so the latest step reached was 60 days), then a 30-day reminder after its date moved to Jan 7, 2027. Email and in-app each logged once, status Sent |
 | 8. The 7:00 Arizona scheduled run | Pending: check on 2026-12-10 (dev and production logs) |
 
-**Still to check:** the 7:00 scheduled run (tomorrow), then everything on production.
+**Production, 2026-12-09 (run by the owner):**
+
+| Check | Result |
+|---|---|
+| Snapshot on the production database | Run; output saved in the owner's tracking Google Sheet (the backup record) |
+| Migration on the production database | Run |
+| Verification queries on the production database | **As expected**, matching dev |
+| Live Netlify settings, practice mode on | Done |
+| Release: `main` promoted to `production-redemption` ([#37](https://github.com/kylesean-krawczyk/Adminizer/pull/37)) | Merged 2026-12-09 |
+| Practice run on the live site | **Pass**: worked as intended; reviewed by the owner |
+| Sending turned on (`COMPLIANCE_NOTIFICATIONS_DRY_RUN=false`) and retested | **Pass**: notifications sent |
+
+**Still to check:** the first 7:00 Arizona scheduled run, on 2026-12-10, in the dev and production function logs.
 
 ## How to check by hand
 **Setup on dev**:
@@ -266,4 +278,6 @@ Run on 2026-12-09:
 
 ## Approvals
 - Plan approved by owner: 2026-12-09
-- Merge approved by owner: (pending)
+- Merge approved by owner: 2026-12-09 (the owner merged #35 into `main` and promoted it with #37)
+- Sending on production approved by owner: 2026-12-09 (after reviewing the live practice run)
+- Change closed by owner: (pending the 2026-12-10 scheduled-run check)
