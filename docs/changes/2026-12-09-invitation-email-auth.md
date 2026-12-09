@@ -77,6 +77,8 @@ Run on 2026-12-09:
 
 **The 12 automated tests cover:** no sign-in; an invalid or expired sign-in; a non-admin member; an inactive admin; an admin of another organization (refused without revealing the invitation exists); an unknown or malformed invitation; an accepted invitation; an expired invitation; an admin of the organization (email goes only to the invited address, with the right link and inviter name); a super admin; names from the database are made safe in the email; a Resend failure is reported without passing on Resend's details.
 
+**Owner checked 2026-12-09:** no `send-invitation-email` edge function is listed in Supabase, so nothing needs deleting there.
+
 **Not yet checked:** a real invitation email on the dev site. Netlify functions don't run in the local preview.
 
 ## How to check by hand
@@ -92,7 +94,7 @@ Before merging: in Supabase → **Edge Functions**, on both the dev and producti
 2. Nothing to undo in the database or settings.
 
 ## Not in this change (noticed while checking)
-- The production database's structure shows a rule named "Anyone can view invitations by token" that lets any signed-in user read **all** invitations, including their private links. A later script in the project may already remove it. I'll check whether it still exists on production and, if it does, suggest a separate change (CHG-0004), because it needs a database migration.
+- **Checked 2026-12-09, nothing to do:** the production database's invitation rules are only "Admins can create invitations for their organization", "Admins can view invitations for their organization", `invitations_delete_org_admin` and `invitations_super_admin_all`. The open "Anyone can view invitations by token" rule is not there (it was removed by the earlier lockdown, PR #21/#26). No CHG-0004 needed.
 
 ## Approvals
 - Plan approved by owner: 2026-12-09
