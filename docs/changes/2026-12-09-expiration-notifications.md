@@ -199,14 +199,15 @@ Run on 2026-12-09:
 |---|---|
 | Snapshot on the dev database | Run; output saved by the owner in their tracking Google Sheet (the backup record) |
 | Migration on the dev database | Run |
+| Verification queries on the dev database | **As expected** (confirmed by the owner) |
 | Pull request #35 merged into `main`; dev site deployed | Done by the owner, 2026-12-09 |
 | 1. Practice mode works | **Pass** |
 | 2. Test notification delivered | **Pass**: one notification arrived |
 | 3. Each interval triggers one message (sending turned on for dev) | **Pass**: reminder emails received |
-| 4. Overdue escalation | **Pass** for the backup owner (the test member sees the overdue reminders in the bell). The single admin summary email was not separately confirmed |
+| 4. Overdue escalation | **Pass**: the backup owner (test member) sees the overdue reminders in the bell; each admin got exactly one summary email listing both overdue items |
 | 5. Running twice the same day sends nothing new | **Pass** |
 | 6. Changing a due date resets the cadence | **Pass** |
-| 7. History | (not yet reported) |
+| 7. History | **Pass**: one item's history shows Practice rows, then a 60-day reminder (due Jan 9, 2027: 31 days away, so the latest step reached was 60 days), then a 30-day reminder after its date moved to Jan 7, 2027. Email and in-app each logged once, status Sent |
 | 8. The 7:00 Arizona scheduled run | Pending: check on 2026-12-10 |
 
 **Still to check:** the 7:00 scheduled run (tomorrow), then everything on production.
