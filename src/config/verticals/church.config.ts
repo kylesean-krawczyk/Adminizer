@@ -17,7 +17,8 @@ import {
   Clock,
   AlertTriangle,
   Heart,
-  Palette
+  Palette,
+  Wrench
 } from 'lucide-react'
 import { VerticalConfig } from '../types'
 
@@ -277,6 +278,7 @@ export const churchConfig: VerticalConfig = {
     adminNav: [
       { id: 'users', name: 'Users', icon: Users, route: '/users', requiredRole: 'admin' },
       { id: 'oauth', name: 'OAuth', icon: Shield, route: '/oauth', requiredRole: 'admin' },
+      { id: 'tool-registry', name: 'Tool Registry', icon: Wrench, route: '/settings/tool-registry', requiredRole: 'admin' },
       { id: 'ui-customization', name: 'UI Customization', icon: Palette, route: '/settings/organization-customization', requiredRole: 'master_admin' }
     ]
   },
