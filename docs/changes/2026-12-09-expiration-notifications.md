@@ -5,7 +5,7 @@
 | Status | Testing: built and checked locally; next, dev database + Netlify dev site |
 | Risk | Medium: sends real emails to staff and adds two database tables; no existing data is changed |
 | Branch | chg-0002-expiration-notifications |
-| Pull request(s) | (added at close) |
+| Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/35 |
 | Opened | 2026-12-09 |
 
 ## Plain English
