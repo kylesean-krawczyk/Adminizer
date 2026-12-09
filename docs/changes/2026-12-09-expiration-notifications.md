@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Live on the dev site, hand checks 1–7 passed; waiting on the 7:00 run check, then production |
+| Status | Dev checks 1–7 passed; production release in progress (practice mode) |
 | Risk | Medium: sends real emails to staff and adds two database tables; no existing data is changed |
 | Branch | chg-0002-expiration-notifications |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/35 |
@@ -150,6 +150,7 @@ The schedule is set in UTC (world time): 14:00 UTC is 7:00 in Arizona, which has
 - **Test notifications send for real even in practice mode.** That is their purpose: checking delivery. They are logged as `test` and never count as a reminder.
 - **Added an automated test of the daily job itself,** with email and the database simulated, alongside the rule tests.
 - **The pull request was merged by the owner before the merge approval was recorded here.** Recorded on 2026-12-09; the dev checks were then run on the merged code.
+- **Production goes ahead before the dev 7:00 scheduled run is checked.** Asked for by the owner on 2026-12-09. Low risk: the live site starts in practice mode, so the first production scheduled run (2026-12-10, 7:00 Arizona) only logs and sends nothing. Both the dev and the production function log are checked that morning, before sending is turned on.
 - **Added a "Run reminders now" button for admins.** Netlify can't start a scheduled job on demand, so without this button testing would mean waiting for 7:00 the next morning.
 
 ## Tests and checks
@@ -208,7 +209,7 @@ Run on 2026-12-09:
 | 5. Running twice the same day sends nothing new | **Pass** |
 | 6. Changing a due date resets the cadence | **Pass** |
 | 7. History | **Pass**: one item's history shows Practice rows, then a 60-day reminder (due Jan 9, 2027: 31 days away, so the latest step reached was 60 days), then a 30-day reminder after its date moved to Jan 7, 2027. Email and in-app each logged once, status Sent |
-| 8. The 7:00 Arizona scheduled run | Pending: check on 2026-12-10 |
+| 8. The 7:00 Arizona scheduled run | Pending: check on 2026-12-10 (dev and production logs) |
 
 **Still to check:** the 7:00 scheduled run (tomorrow), then everything on production.
 
