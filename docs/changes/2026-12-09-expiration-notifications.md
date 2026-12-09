@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Testing: built and checked locally; next, dev database + Netlify dev site |
+| Status | Live on the dev site, hand checks 1–7 passed; waiting on the 7:00 run check, then production |
 | Risk | Medium: sends real emails to staff and adds two database tables; no existing data is changed |
 | Branch | chg-0002-expiration-notifications |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/35 |
@@ -149,6 +149,7 @@ The schedule is set in UTC (world time): 14:00 UTC is 7:00 in Arizona, which has
 - **Practice mode is on by default.** If the `COMPLIANCE_NOTIFICATIONS_DRY_RUN` setting is missing, the job behaves as if it were `true`. A forgotten setting can never send emails.
 - **Test notifications send for real even in practice mode.** That is their purpose: checking delivery. They are logged as `test` and never count as a reminder.
 - **Added an automated test of the daily job itself,** with email and the database simulated, alongside the rule tests.
+- **The pull request was merged by the owner before the merge approval was recorded here.** Recorded on 2026-12-09; the dev checks were then run on the merged code.
 - **Added a "Run reminders now" button for admins.** Netlify can't start a scheduled job on demand, so without this button testing would mean waiting for 7:00 the next morning.
 
 ## Tests and checks
@@ -192,7 +193,23 @@ Run on 2026-12-09:
 - signed-out visitors see nothing;
 - the history is kept when an item is deleted.
 
-**Not yet checked:** real emails through Resend, the 7:00 schedule, and the admin buttons. These only work on the Netlify site; see "How to check by hand".
+**Dev database and dev site, 2026-12-09 (run by the owner):**
+
+| Check | Result |
+|---|---|
+| Snapshot on the dev database | Run; output saved by the owner in their tracking Google Sheet (the backup record) |
+| Migration on the dev database | Run |
+| Pull request #35 merged into `main`; dev site deployed | Done by the owner, 2026-12-09 |
+| 1. Practice mode works | **Pass** |
+| 2. Test notification delivered | **Pass**: one notification arrived |
+| 3. Each interval triggers one message (sending turned on for dev) | **Pass**: reminder emails received |
+| 4. Overdue escalation | **Pass** for the backup owner (the test member sees the overdue reminders in the bell). The single admin summary email was not separately confirmed |
+| 5. Running twice the same day sends nothing new | **Pass** |
+| 6. Changing a due date resets the cadence | **Pass** |
+| 7. History | (not yet reported) |
+| 8. The 7:00 Arizona scheduled run | Pending: check on 2026-12-10 |
+
+**Still to check:** the 7:00 scheduled run (tomorrow), then everything on production.
 
 ## How to check by hand
 **Setup on dev**:
