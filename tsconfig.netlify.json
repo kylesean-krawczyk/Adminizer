@@ -14,5 +14,5 @@
     "noUnusedParameters": true,
     "types": ["node"]
   },
-  "include": ["netlify/functions/compliance-notifications*.ts", "netlify/lib"]
+  "include": ["netlify/functions/compliance-notifications*.ts", "netlify/functions/send-invitation-email.ts", "netlify/lib"]
 }
