@@ -13,6 +13,7 @@ import DynamicToolsList from './DynamicToolsList'
 import IntegrationToolsSection from './IntegrationToolsSection'
 import QuickActionsSection from './QuickActionsSection'
 import RegistryToolsSection from '../ToolRegistry/RegistryToolsSection'
+import ComplianceSection from '../Compliance/ComplianceSection'
 import { findDepartmentIdForPath } from '../../utils/departmentAccess'
 
 const DepartmentPage = () => {
@@ -468,6 +469,9 @@ const DepartmentPage = () => {
           />
         </>
       )}
+
+      {/* Compliance items for this department (Phase 3) */}
+      <ComplianceSection departmentId={accessDepartmentId} />
 
       {/* Registry tools for this department (Phase 2) */}
       <RegistryToolsSection departmentId={accessDepartmentId} color={config.color} />

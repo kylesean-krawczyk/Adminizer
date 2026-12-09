@@ -89,11 +89,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Listen for auth changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       console.log('[AuthContext] Auth state change:', event, session?.user?.email)
       setSession(session)
-      await loadUserWithProfile(session);
-      setLoading(false)
+      // Never await Supabase calls inside this callback: it runs while the auth
+      // client holds its lock (e.g. during the hourly token refresh), so a query
+      // here waits for the lock forever and every later request hangs.
+      // Defer the profile load until the callback has returned.
+      setTimeout(() => {
+        loadUserWithProfile(session).finally(() => setLoading(false))
+      }, 0)
     })
 
     return () => subscription.unsubscribe()
