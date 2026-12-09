@@ -60,7 +60,7 @@ Found while building CHG-0002 (expiration reminders). An open email sender can b
 None.
 
 ## Deviations
-None.
+- **2026-12-09, open: sender name.** Emails from the dev site show the sender as "Redemption Flagstaff", because no sender setting exists on the dev site and the code falls back to Redemption's name. Reminder emails (CHG-0002) use the same fallback. Waiting for the owner's choice of fix before continuing.
 
 ## Tests and checks
 Run on 2026-12-09:
@@ -79,7 +79,7 @@ Run on 2026-12-09:
 
 **Owner checked 2026-12-09:** no `send-invitation-email` edge function is listed in Supabase, so nothing needs deleting there.
 
-**Not yet checked:** a real invitation email on the dev site. Netlify functions don't run in the local preview.
+**Dev site, 2026-12-09 (owner):** #39 merged into `main`. An admin invitation from the dev site arrived ("You're invited to join Kardia Co"). **Pass.** Issue found: the sender showed as "Redemption Flagstaff" on the dev site (see Deviations).
 
 ## How to check by hand
 On the dev site, after merging:
