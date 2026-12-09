@@ -5,7 +5,7 @@
 | Status | Testing: built and checked locally; next, dev site |
 | Risk | Low: one email feature changes how it checks who is asking; no database changes |
 | Branch | chg-0003-invitation-email-auth |
-| Pull request(s) | (none yet) |
+| Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/39 |
 | Opened | 2026-12-09 |
 
 ## Plain English
