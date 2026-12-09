@@ -1,11 +1,11 @@
-# CHG-0001: Set up change tracking
+﻿# CHG-0001: Set up change tracking
 
 | | |
 |---|---|
 | Status | Testing (awaiting merge approval) |
 | Risk | Low: adds documentation and instructions only; no app code, database or settings change |
 | Branch | chg-0001-change-tracking |
-| Pull request(s) | (added at close) |
+| Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/33 |
 | Opened | 2026-12-09 |
 
 ## Plain English
