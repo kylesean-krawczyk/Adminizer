@@ -10,6 +10,7 @@ import {
   validateComplianceFile
 } from '../../services/complianceService'
 import ComplianceStatusBadges from './ComplianceStatusBadges'
+import ComplianceNotificationsPanel from './ComplianceNotificationsPanel'
 
 interface ComplianceItemDetailModalProps {
   item: ComplianceItemWithStatus
@@ -17,6 +18,9 @@ interface ComplianceItemDetailModalProps {
   organizationId: string
   actorId: string
   memberNames: Map<string, string>
+  isAdmin: boolean
+  /** Members who may receive a test notification for this item (admins only). */
+  recipientOptions: Array<{ id: string; label: string }>
   toolName: string | null
   onEdit: () => void
   onClose: () => void
@@ -35,6 +39,8 @@ const ComplianceItemDetailModal = ({
   organizationId,
   actorId,
   memberNames,
+  isAdmin,
+  recipientOptions,
   toolName,
   onEdit,
   onClose,
@@ -221,6 +227,8 @@ const ComplianceItemDetailModal = ({
             {message && (
               <p className={`text-sm ${message.kind === 'error' ? 'text-red-600' : 'text-green-700'}`}>{message.text}</p>
             )}
+
+            {isAdmin && <ComplianceNotificationsPanel item={item} recipientOptions={recipientOptions} />}
           </div>
         </div>
       </div>
