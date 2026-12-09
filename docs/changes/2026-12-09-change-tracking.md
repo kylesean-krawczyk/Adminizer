@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Testing (awaiting merge approval) |
+| Status | Done |
 | Risk | Low: adds documentation and instructions only; no app code, database or settings change |
 | Branch | chg-0001-change-tracking |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/33 |
@@ -52,4 +52,4 @@ Revert this pull request's merge commit on `main`. Nothing else depends on it.
 
 ## Approvals
 - Plan approved by owner: 2026-12-09 (owner asked for this setup with these exact files)
-- Merge approved by owner: (pending)
+- Merge approved by owner: 2026-12-09
