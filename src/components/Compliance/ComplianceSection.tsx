@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Plus, ShieldCheck, ArrowUpDown } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { useUserManagement } from '../../hooks'
@@ -16,6 +17,7 @@ import { COMPLIANCE_ITEM_TYPES, COMPLIANCE_STATUS_LABELS } from '../../types/com
 import ComplianceStatusBadges from './ComplianceStatusBadges'
 import ComplianceItemFormModal from './ComplianceItemFormModal'
 import ComplianceItemDetailModal from './ComplianceItemDetailModal'
+import RunRemindersButton from './RunRemindersButton'
 
 interface ComplianceSectionProps {
   /** Access-controlled department id (e.g. 'legal'); null when the page has none. */
@@ -45,6 +47,18 @@ const ComplianceSection = ({ departmentId }: ComplianceSectionProps) => {
   useEffect(() => {
     fetchOrganizationMemberNames().then(setMemberNames)
   }, [])
+
+  // Direct links (reminder emails, the bell) arrive as ?item=<id>: open that item once loaded.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const linkedItemId = searchParams.get('item')
+  useEffect(() => {
+    if (!linkedItemId || loading) return
+    const match = items.find(i => i.id === linkedItemId)
+    if (match) setSelected(match)
+    const next = new URLSearchParams(searchParams)
+    next.delete('item')
+    setSearchParams(next, { replace: true })
+  }, [linkedItemId, loading, items, searchParams, setSearchParams])
 
   // Owner pickers list only members who can access this department (admins only edit owners).
   useEffect(() => {
@@ -120,10 +134,13 @@ const ComplianceSection = ({ departmentId }: ComplianceSectionProps) => {
           <p className="text-sm text-gray-600 mt-1">Documents, filings and standards with their due dates and owners</p>
         </div>
         {isAdmin && (
-          <button onClick={() => setCreating(true)}
-            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-            <Plus className="h-4 w-4" /><span>Add Item</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <RunRemindersButton />
+            <button onClick={() => setCreating(true)}
+              className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+              <Plus className="h-4 w-4" /><span>Add Item</span>
+            </button>
+          </div>
         )}
       </div>
 
@@ -190,6 +207,8 @@ const ComplianceSection = ({ departmentId }: ComplianceSectionProps) => {
           organizationId={organization.id}
           actorId={userProfile.id}
           memberNames={memberNames}
+          isAdmin={isAdmin}
+          recipientOptions={ownerOptions}
           toolName={toolName(selected.linked_tool_id)}
           onEdit={() => setEditing(selected)}
           onClose={() => setSelected(null)}
