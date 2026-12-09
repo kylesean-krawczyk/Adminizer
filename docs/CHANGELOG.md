@@ -3,7 +3,7 @@
 Newest first. One line per change: date | CHG number | plain-English title | risk | status.
 Each CHG number has a full Change Record in [docs/changes/](changes/).
 
-2026-12-09 | CHG-0002 | Expiration reminders by email and in the bell (Phase 4) | Medium | Testing on dev
+2026-12-09 | CHG-0002 | Expiration reminders by email and in the bell (Phase 4) | Medium | Live; scheduled-run check 2026-12-10
 2026-12-09 | CHG-0001 | Set up change tracking (Change Records and this Release Log) | Low | Done
 
 ## Before change tracking
