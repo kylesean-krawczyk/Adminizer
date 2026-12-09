@@ -31,6 +31,7 @@ import NotificationPreferencesPage from './components/Settings/NotificationPrefe
 import VerticalConfigurationSettings from './components/Settings/VerticalConfigurationSettings'
 import OrganizationCustomizationPage from './components/Settings/OrganizationCustomizationPage'
 import ToolRegistryAdminPage from './components/ToolRegistry/ToolRegistryAdminPage'
+import ComplianceItemLink from './components/Compliance/ComplianceItemLink'
 import DepartmentLandingCustomizationPage from './components/Settings/DepartmentLandingCustomizationPage'
 import ChatWidget from './components/Chat/ChatWidget'
 import ToolRegistryPanel from './components/Dev/ToolRegistryPanel'
@@ -72,6 +73,7 @@ function App() {
                         <Route path="/operations/:category" element={<DepartmentAccessGuard><OperationsPage /></DepartmentAccessGuard>} />
                         <Route path="/department/:department" element={<DepartmentAccessGuard><DepartmentPage /></DepartmentAccessGuard>} />
                         <Route path="/department/sales" element={<DepartmentAccessGuard><SalesDepartmentPage /></DepartmentAccessGuard>} />
+                        <Route path="/compliance/:itemId" element={<ComplianceItemLink />} />
                         <Route path="/users" element={<UserManagementPage />} />
                         <Route path="/oauth" element={<OAuthConnectionManager />} />
                         <Route path="/settings/features" element={<FeatureFlagsSettings />} />
