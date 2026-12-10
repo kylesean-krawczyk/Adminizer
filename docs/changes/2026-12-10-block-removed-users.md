@@ -5,7 +5,7 @@
 | Status | Testing: built and checked locally; next, dev database + dev site |
 | Risk | High: changes who can sign in, and changes sign-in accounts in the database |
 | Branch | chg-0004-block-removed-users |
-| Pull request(s) | (none yet) |
+| Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/41 |
 | Opened | 2026-12-10 |
 
 ## Plain English
