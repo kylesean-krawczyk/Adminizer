@@ -1,6 +1,7 @@
 import React from 'react'
 import { useAuth } from '../../contexts/DemoAuthContext'
 import LoginForm from './LoginForm'
+import AccountAccessGate from './AccountAccessGate'
 
 interface AuthGuardProps {
   children: React.ReactNode
@@ -8,7 +9,6 @@ interface AuthGuardProps {
 
 const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
   const { user, loading } = useAuth()
-  const [isSignUp, setIsSignUp] = React.useState(false)
 
   if (loading) {
     return (
@@ -22,15 +22,11 @@ const AuthGuard: React.FC<AuthGuardProps> = ({ children }) => {
   }
 
   if (!user) {
-    return (
-      <LoginForm 
-        onToggleMode={() => setIsSignUp(!isSignUp)} 
-        isSignUp={isSignUp} 
-      />
-    )
+    return <LoginForm />
   }
 
-  return <>{children}</>
+  // key: re-check when a different person signs in
+  return <AccountAccessGate key={user.id}>{children}</AccountAccessGate>
 }
 
 export default AuthGuard
