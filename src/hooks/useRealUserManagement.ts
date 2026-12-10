@@ -14,32 +14,6 @@ type InvitationCreationResult = {
   expires_at: string
 }
 
-type InvitationEmailPayload = {
-  to: string
-  token: string
-  organizationName: string
-  role: 'admin' | 'user'
-  inviterName: string
-  expiresAt: string
-}
-
-const REDEMPTION_ORGANIZATION_NAME = 'Redemption Flagstaff'
-const PLACEHOLDER_ORGANIZATION_NAMES = new Set([
-  'primary organization',
-  'church'
-])
-
-const getDisplayOrganizationName = (name: string | null | undefined) => {
-  const trimmedName = (name || '').trim()
-
-  if (!trimmedName) return REDEMPTION_ORGANIZATION_NAME
-  if (PLACEHOLDER_ORGANIZATION_NAMES.has(trimmedName.toLowerCase())) {
-    return REDEMPTION_ORGANIZATION_NAME
-  }
-
-  return trimmedName
-}
-
 const isMissingAssignUserRpcError = (error: any) => {
   const errorText = [
     error?.code,
@@ -79,71 +53,41 @@ const parseEmailResponse = async (response: Response) => {
   return text ? { error: text } : {}
 }
 
-const sendInvitationEmail = async (
-  payload: InvitationEmailPayload,
-  supabaseUrl: string,
-  supabaseAnonKey: string
-) => {
-  const endpoints: Array<{
-    name: string
-    url: string
-    headers: Record<string, string>
-  }> = [
-    {
-      name: 'Supabase Edge Function',
-      url: `${supabaseUrl}/functions/v1/send-invitation-email`,
-      headers: {
-        Authorization: `Bearer ${supabaseAnonKey}`,
-        'Content-Type': 'application/json'
-      }
-    },
-    {
-      name: 'Netlify Function',
-      url: '/.netlify/functions/send-invitation-email',
-      headers: {
-        'Content-Type': 'application/json'
-      }
+// CHG-0003: the server reads the address, organization and role from the
+// invitation itself and checks that the caller is a signed-in admin.
+const sendInvitationEmail = async (invitationToken: string) => {
+  try {
+    const { data: sessionData } = await supabase.auth.getSession()
+    const accessToken = sessionData.session?.access_token
+    if (!accessToken) {
+      return { sent: false, data: null, error: 'Your session has expired. Sign in again.' }
     }
-  ]
 
-  let lastError = 'Email service unavailable'
+    const response = await fetch('/.netlify/functions/send-invitation-email', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ token: invitationToken })
+    })
 
-  for (const endpoint of endpoints) {
-    try {
-      const response = await fetch(endpoint.url, {
-        method: 'POST',
-        headers: endpoint.headers,
-        body: JSON.stringify(payload)
-      })
+    const responseData = await parseEmailResponse(response)
 
-      const responseData = await parseEmailResponse(response)
-
-      if (response.ok) {
-        return {
-          sent: true,
-          data: responseData,
-          endpoint: endpoint.name,
-          error: null
-        }
-      }
-
-      lastError = responseData.error || `${endpoint.name} returned ${response.status}`
-      console.warn(`Failed to send email using ${endpoint.name}:`, lastError, responseData)
-
-      if (response.status !== 404) {
-        break
-      }
-    } catch (error) {
-      lastError = error instanceof Error ? error.message : `Failed to call ${endpoint.name}`
-      console.warn(`Email endpoint ${endpoint.name} failed:`, error)
+    if (response.ok) {
+      return { sent: true, data: responseData, error: null }
     }
-  }
 
-  return {
-    sent: false,
-    data: null,
-    endpoint: null,
-    error: lastError
+    const error = responseData.error || `Email service returned ${response.status}`
+    console.warn('Failed to send invitation email:', error)
+    return { sent: false, data: null, error }
+  } catch (error) {
+    console.warn('Invitation email request failed:', error)
+    return {
+      sent: false,
+      data: null,
+      error: error instanceof Error ? error.message : 'Email service unavailable'
+    }
   }
 }
 
@@ -537,7 +481,6 @@ export const useUserManagement = () => {
 
     // Determine target organization
     let targetOrgId: string | undefined
-    let targetOrgName = ''
 
     // Handle new organization creation for super admins
     if (inviteData.create_new_organization && inviteData.new_organization_name) {
@@ -548,7 +491,6 @@ export const useUserManagement = () => {
       // Create new organization first
       const newOrg = await createOrganization(inviteData.new_organization_name, false)
       targetOrgId = newOrg.id
-      targetOrgName = newOrg.name
     } else {
       // Use specified organization (super admin) or current organization (regular admin)
       if (inviteData.organization_id) {
@@ -563,20 +505,17 @@ export const useUserManagement = () => {
         targetOrgId = userProfile.organization_id
       }
 
-      if (organization?.id === targetOrgId && organization.name) {
-        targetOrgName = getDisplayOrganizationName(organization.name)
-      } else {
-        // Fetch organization name
+      if (organization?.id !== targetOrgId) {
+        // Make sure the organization exists (the email itself is built on the server)
         const { data: orgData, error: orgError } = await supabase
           .from('organizations')
-          .select('name')
+          .select('id')
           .eq('id', targetOrgId)
           .single()
 
         if (orgError || !orgData) {
           throw new Error('Organization not found')
         }
-        targetOrgName = getDisplayOrganizationName(orgData.name)
       }
     }
 
@@ -629,25 +568,11 @@ export const useUserManagement = () => {
       let emailError: string | null = null
 
       try {
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-        const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-
-        const emailResult = await sendInvitationEmail(
-          {
-            to: normalizedEmail,
-            token: data.token,
-            organizationName: targetOrgName,
-            role: inviteData.role,
-            inviterName: userProfile.full_name || userProfile.email,
-            expiresAt: data.expires_at
-          },
-          supabaseUrl,
-          supabaseAnonKey
-        )
+        const emailResult = await sendInvitationEmail(data.token)
 
         if (emailResult.sent) {
           emailSent = true
-          console.log(`Invitation email sent successfully via ${emailResult.endpoint}:`, emailResult.data)
+          console.log('Invitation email sent successfully:', emailResult.data)
         } else {
           emailError = emailResult.error
           console.warn('Failed to send email:', emailError)
