@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Testing: built and checked locally; next, dev database + dev site |
+| Status | Passed on dev; next, production database and release |
 | Risk | High: changes who can sign in, and changes sign-in accounts in the database |
 | Branch | chg-0004-block-removed-users |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/41 |
@@ -91,6 +91,7 @@ The owner ran the read-only organizations query on production. Result: one organ
 - **2026-12-10: the snapshot also saves the current "create organization" step.** The project's files contain two different versions of it. A May 2026 file has a version that would attach whoever runs it to the existing Redemption Flagstaff organization as master admin. The production copy from 2025-11-25 has the other, safer version, which the undo script restores. The snapshot's second query records exactly what each database has before the change, so undo can never bring back the wrong one. **If the dev or production snapshot shows the May version, stop and tell me before running the migration.**
 - **2026-12-10: super admins can create organizations again.** The old step tried to give super admins the role "super_admin", which the database doesn't allow, so it always failed. The new step makes them the new organization's master admin and leaves their super admin status unchanged.
 - **2026-12-10: a signed-in visitor with no profile at all** (which shouldn't happen, because one is created automatically at sign-up) is let into the app as before. The database still refuses them anything, because they have no organization.
+- **Owner approved these three deviations on 2026-12-10.**
 
 ## Tests and checks
 Run on 2026-12-10:
@@ -117,7 +118,17 @@ Run on 2026-12-10:
 - signed-out visitors can't call organization setup;
 - the lock list and the lock/unlock steps can't be used from the browser.
 
-**Not yet checked:** that Supabase on dev accepts the lock and actually refuses the locked person's sign-in, and the new screens with real accounts. These need the dev database and dev site. If Supabase refuses the lock, the whole migration stops and nothing changes.
+**Dev database and dev site, 2026-12-10 (run by the owner):**
+
+| Check | Result |
+|---|---|
+| Snapshot on the dev database (both queries) | Run, before the migration |
+| Migration on the dev database | Run; Supabase accepted the sign-in lock |
+| Verification queries | As expected |
+| #40 and #41 merged into `main`; dev site deployed | Done 2026-12-10 |
+| Hand checks: deleted person refused, deactivate and reactivate, invitation end to end, no Sign up link | **Pass**: "working as intended" (owner) |
+
+**Still to do:** production snapshot, migration and verification, then release.
 
 ## How to check by hand
 **Dev database** (Supabase project `qjmlvvniouypfdlidpgr`):
@@ -142,4 +153,5 @@ Run on 2026-12-10:
 
 ## Approvals
 - Plan approved by owner: 2026-12-10 ("Let's release chg 0003 with the fix and chg 0004"), including the three decisions above
-- Merge approved by owner: (pending)
+- Merge approved by owner: 2026-12-10 (the owner merged #41 into `main` after the dev migration)
+- Release to production approved by owner: 2026-12-10 ("Let's release chg 0003 with the fix and chg 0004")

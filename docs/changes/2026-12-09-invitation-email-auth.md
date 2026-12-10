@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Passed on the dev site; next, release to production |
+| Status | Passed on the dev site; releasing to production together with CHG-0004 |
 | Risk | Low: one email feature changes how it checks who is asking; no database changes |
 | Branch | chg-0003-invitation-email-auth |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/39 |

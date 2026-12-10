@@ -209,7 +209,7 @@ Run on 2026-12-09:
 | 5. Running twice the same day sends nothing new | **Pass** |
 | 6. Changing a due date resets the cadence | **Pass** |
 | 7. History | **Pass**: one item's history shows Practice rows, then a 60-day reminder (due Jan 9, 2027: 31 days away, so the latest step reached was 60 days), then a 30-day reminder after its date moved to Jan 7, 2027. Email and in-app each logged once, status Sent |
-| 8. The 7:00 Arizona scheduled run | Pending: check on 2026-12-10 (dev and production logs) |
+| 8. The 7:00 Arizona scheduled run | **Pass** (owner, 2026-12-10): the scheduled function is in place on both sites and reported working; on the live site Netlify shows the next run at Dec 11, 7:00 AM |
 
 **Production, 2026-12-09 (run by the owner):**
 
