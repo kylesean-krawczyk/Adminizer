@@ -2,19 +2,16 @@ import React, { useState } from 'react'
 import { Lock, Mail, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../../contexts/DemoAuthContext'
 
-interface LoginFormProps {
-  onToggleMode: () => void
-  isSignUp: boolean
-}
-
-const LoginForm: React.FC<LoginFormProps> = ({ onToggleMode, isSignUp }) => {
+// CHG-0004: sign-in only. New people join through an invitation link
+// (/invite/:token), which creates their account.
+const LoginForm: React.FC = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const { signIn, signUp } = useAuth()
+  const { signIn } = useAuth()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -22,30 +19,24 @@ const LoginForm: React.FC<LoginFormProps> = ({ onToggleMode, isSignUp }) => {
     setError(null)
 
     try {
-      if (isSignUp) {
-        await signUp(email, password)
-        alert('Account created successfully! You can now sign in.')
-        onToggleMode()
-      } else {
-        await signIn(email, password)
-      }
+      await signIn(email, password)
     } catch (err) {
       console.error('Authentication error:', err)
       let errorMessage = 'An error occurred'
-      
+
       if (err instanceof Error) {
         // Simplify error messages
         if (err.message.includes('Invalid login credentials')) {
           errorMessage = 'Invalid email or password'
         } else if (err.message.includes('Email not confirmed')) {
           errorMessage = 'Please check your email and confirm your account'
-        } else if (err.message.includes('User already registered')) {
-          errorMessage = 'An account with this email already exists'
+        } else if (err.message.toLowerCase().includes('banned')) {
+          errorMessage = 'Your access to Adminizer has been removed. Contact your administrator if you think this is a mistake.'
         } else {
           errorMessage = err.message
         }
       }
-      
+
       setError(errorMessage)
     } finally {
       setLoading(false)
@@ -60,20 +51,20 @@ const LoginForm: React.FC<LoginFormProps> = ({ onToggleMode, isSignUp }) => {
             <Lock className="h-8 w-8 text-blue-600" />
           </div>
           <h2 className="mt-6 text-center text-3xl font-bold text-gray-900">
-            {isSignUp ? 'Create your account' : 'Sign in to Adminizer'}
+            Sign in to Adminizer
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            {isSignUp ? 'Join your organization' : 'Access your document management system'}
+            Access your document management system
           </p>
         </div>
-        
+
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
               {error}
             </div>
           )}
-          
+
           <div className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700">
@@ -95,7 +86,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onToggleMode, isSignUp }) => {
                 />
               </div>
             </div>
-            
+
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                 Password
@@ -106,7 +97,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onToggleMode, isSignUp }) => {
                   id="password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -135,27 +126,17 @@ const LoginForm: React.FC<LoginFormProps> = ({ onToggleMode, isSignUp }) => {
               {loading ? (
                 <div className="flex items-center">
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  {isSignUp ? 'Creating account...' : 'Signing in...'}
+                  Signing in...
                 </div>
               ) : (
-                isSignUp ? 'Create account' : 'Sign in'
+                'Sign in'
               )}
             </button>
           </div>
 
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={onToggleMode}
-              className="text-sm text-blue-600 hover:text-blue-500 font-medium"
-              disabled={loading}
-            >
-              {isSignUp 
-                ? 'Already have an account? Sign in' 
-                : "Don't have an account? Sign up"
-              }
-            </button>
-          </div>
+          <p className="text-center text-sm text-gray-600">
+            New to Adminizer? Ask your administrator for an invitation.
+          </p>
         </form>
       </div>
     </div>
