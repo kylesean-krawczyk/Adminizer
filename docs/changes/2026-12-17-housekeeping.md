@@ -182,4 +182,4 @@ On the **dev** site, after merging:
 
 ## Approvals
 - Plan approved by owner: 2026-12-17, including the three decisions above
-- Merge approved by owner: (pending)
+- Merge approved by owner: 2026-12-17 ("Yes, merge it"), into `main` for dev testing
