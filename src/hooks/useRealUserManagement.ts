@@ -618,6 +618,36 @@ export const useUserManagement = () => {
         )
       }
 
+      // CHG-0005: a person who was removed already has a (locked) account.
+      // The server restores it; otherwise it answers "new" and we sign up below.
+      let serverAnswer: { mode?: string; email?: string; error?: string } | null = null
+      let response: Response | null = null
+      try {
+        response = await fetch('/.netlify/functions/accept-invitation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, password })
+        })
+      } catch (err) {
+        console.warn('Invitation server step unreachable; continuing with sign-up:', err)
+      }
+      // A missing server step (404, e.g. the local preview) falls through to sign-up.
+      if (response && response.status !== 404) {
+        serverAnswer = await parseEmailResponse(response)
+        if (!response.ok) {
+          throw new Error(serverAnswer?.error || 'The invitation could not be accepted.')
+        }
+      }
+
+      if (serverAnswer?.mode === 'restored') {
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+          email: invitation.email,
+          password
+        })
+        if (signInError) throw signInError
+        return signInData
+      }
+
       // Sign up the user
       const { data: authData, error: signUpError } = await supabase.auth.signUp({
         email: invitation.email,
