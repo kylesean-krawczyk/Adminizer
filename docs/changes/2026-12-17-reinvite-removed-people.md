@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Testing: built and checked locally; next, dev site |
+| Status | Passed on dev; next, release to production |
 | Risk | Medium: changes how invitations are accepted, and can unlock a sign-in account |
 | Branch | chg-0005-reinvite-removed-people |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/45 |
@@ -106,7 +106,15 @@ Run on 2026-12-17:
 - a malformed link or a bad password is refused;
 - if the unlock rule didn't run, the account is unlocked directly.
 
-**Not yet checked:** the real flow with Supabase. The server step only runs on the Netlify site.
+**Dev site, 2026-12-17 (run by the owner):** #44 and #45 merged into `main`.
+
+| Check | Result |
+|---|---|
+| 1. Returning person: deleted, re-invited, accepted with a new password | **Pass** |
+| 2. Active person: "Sign in instead" | **Pass** |
+| 3. New person | **Pass** |
+| 4. Opened while signed in as someone else: "You're signed in as …" notice | **Pass** |
+| Department access of the returning person | Their old department access was **not** brought back. The departments selected for the new invitation are what they get. This matches the decision above: the admin chooses departments again, as for any new member. |
 
 ## How to check by hand
 On the **dev** site, after merging:
@@ -125,4 +133,4 @@ On the **dev** site, after merging:
 
 ## Approvals
 - Plan approved by owner: 2026-12-17 ("implement chg-0005"), including the three decisions above
-- Merge approved by owner: (pending)
+- Merge approved by owner: 2026-12-17 (the owner merged #45 into `main` for dev testing)
