@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Passed on dev; next, release to production |
+| Status | Live; waiting for the owner's final approval to close |
 | Risk | Medium: changes how invitations are accepted, and can unlock a sign-in account |
 | Branch | chg-0005-reinvite-removed-people |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/45 |
@@ -116,6 +116,8 @@ Run on 2026-12-17:
 | 4. Opened while signed in as someone else: "You're signed in as …" notice | **Pass** |
 | Department access of the returning person | Their old department access was **not** brought back. The departments selected for the new invitation are what they get. This matches the decision above: the admin chooses departments again, as for any new member. |
 
+**Production, 2026-12-17 (run by the owner):** released with [#47](https://github.com/kylesean-krawczyk/Adminizer/pull/47). All checks passed on the live site, including re-inviting the deleted test user and the "You're signed in as …" notice shown for a fresh invitation opened in the admin's browser.
+
 ## How to check by hand
 On the **dev** site, after merging:
 1. **Returning person:**
@@ -134,3 +136,5 @@ On the **dev** site, after merging:
 ## Approvals
 - Plan approved by owner: 2026-12-17 ("implement chg-0005"), including the three decisions above
 - Merge approved by owner: 2026-12-17 (the owner merged #45 into `main` for dev testing)
+- Released to production: 2026-12-17 ([#47](https://github.com/kylesean-krawczyk/Adminizer/pull/47))
+- Change closed by owner: (pending)
