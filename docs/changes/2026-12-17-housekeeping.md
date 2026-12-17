@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Testing: built and checked locally; next, dev site |
+| Status | Passed on dev; next, release to production |
 | Risk | Low for the code; the file deletion is permanent, but the owner confirmed all production data is test data |
 | Branch | chg-0006-housekeeping |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/49 |
@@ -174,6 +174,21 @@ On the **dev** site, after merging:
 1. **The deploy succeeds.** The dev site's Netlify deploy finishes. This also proves no forbidden `VITE_` setting is left there.
 2. **The AI dialog says it isn't set up.** Open Sales Analytics and ask the AI dialog something. Expect a polite failure, not a crash. The AI features stay off until their own phase.
 3. **The rest of the site works as normal:** sign in, the dashboard, documents.
+
+**Dev site, 2026-12-17 (run by the owner, after merging #49):**
+
+| Check | Result |
+|---|---|
+| 1. Netlify deploy succeeds | **Pass** |
+| 2. AI features fail politely | **Not applicable as written.** The Redemption site (church setup) shows **Donor Relations**, not Sales Analytics, and the Sales Analytics AI dialog doesn't appear there. The **AI chat assistant** opens, but its send button is greyed out ("no entry" cursor), so nothing happens. |
+| 3. Rest of the site works | **Pass** |
+
+**Why the chat is greyed out (not caused by this change):**
+- The chat button only becomes active after the app saves a new chat conversation in the database.
+- That save fails quietly, so the button never activates.
+- Even if it worked, the chat's replies come from the AI server program (`anthropic-proxy`), which has never existed. The chat has never worked on either site.
+- CHG-0006 didn't touch the chat. The chat never used the deleted key.
+- Fixing it belongs to the future "AI features" phase. That phase should also hide the chat until it's set up, rather than show a greyed-out box.
 
 ## Undo steps
 1. **Code:** revert the pull request's merge commit on `main`, and on `production-redemption` if promoted.
