@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Passed on dev; next, production database and release |
+| Status | Done |
 | Risk | High: changes who can sign in, and changes sign-in accounts in the database |
 | Branch | chg-0004-block-removed-users |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/41 |
@@ -128,7 +128,19 @@ Run on 2026-12-10:
 | #40 and #41 merged into `main`; dev site deployed | Done 2026-12-10 |
 | Hand checks: deleted person refused, deactivate and reactivate, invitation end to end, no Sign up link | **Pass**: "working as intended" (owner) |
 
-**Still to do:** production snapshot, migration and verification, then release.
+**Production, 2026-12-10 (run by the owner):**
+
+| Check | Result |
+|---|---|
+| Snapshot on the production database (both queries) | Run before the migration; outputs saved; "will be locked" list checked by the owner |
+| Migration on the production database | Run |
+| Verification queries | As expected |
+| Release: `main` promoted to `production-redemption` ([#43](https://github.com/kylesean-krawczyk/Adminizer/pull/43), with CHG-0003) | Merged 2026-12-10 |
+| Deleted test user signs in on the live site | **Refused**: "Your access to Adminizer has been removed" |
+| Owner's own admin sign-in | **Works** as before |
+| Sign-in page | No Sign up link; shows "Ask your administrator for an invitation" |
+
+**Found while testing (not a fault of this change):** re-inviting a person who was deleted doesn't work. Their old sign-in account still exists and is locked, so the invitation page can't create a new one. The invitation page also hides its error when someone else is already signed in on the same browser, and goes to that person's dashboard instead. Nothing was changed by the failed attempt: the invitation stayed pending and the account stayed locked. To be fixed in CHG-0005.
 
 ## How to check by hand
 **Dev database** (Supabase project `qjmlvvniouypfdlidpgr`):
@@ -155,3 +167,4 @@ Run on 2026-12-10:
 - Plan approved by owner: 2026-12-10 ("Let's release chg 0003 with the fix and chg 0004"), including the three decisions above
 - Merge approved by owner: 2026-12-10 (the owner merged #41 into `main` after the dev migration)
 - Release to production approved by owner: 2026-12-10 ("Let's release chg 0003 with the fix and chg 0004")
+- Change closed by owner: 2026-12-17 ("Yes, both")
