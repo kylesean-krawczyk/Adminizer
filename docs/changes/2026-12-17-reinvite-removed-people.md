@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Live; waiting for the owner's final approval to close |
+| Status | Done |
 | Risk | Medium: changes how invitations are accepted, and can unlock a sign-in account |
 | Branch | chg-0005-reinvite-removed-people |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/45 |
@@ -137,4 +137,4 @@ On the **dev** site, after merging:
 - Plan approved by owner: 2026-12-17 ("implement chg-0005"), including the three decisions above
 - Merge approved by owner: 2026-12-17 (the owner merged #45 into `main` for dev testing)
 - Released to production: 2026-12-17 ([#47](https://github.com/kylesean-krawczyk/Adminizer/pull/47))
-- Change closed by owner: (pending)
+- Change closed by owner: 2026-12-17 ("Yes, close it")
