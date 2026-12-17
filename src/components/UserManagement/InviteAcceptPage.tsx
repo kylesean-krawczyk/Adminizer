@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { UserPlus, Eye, EyeOff, CheckCircle, XCircle } from 'lucide-react'
 import { useUserManagement } from '../../hooks'
 import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../contexts/DemoAuthContext'
 
 const isMissingRpcError = (error: any) =>
   error?.code === 'PGRST202' ||
@@ -14,7 +15,9 @@ const isMissingRpcError = (error: any) =>
 const InviteAcceptPage = () => {
   const { token } = useParams<{ token: string }>()
   const navigate = useNavigate()
-  const { acceptInvitation, userProfile } = useUserManagement()
+  const { acceptInvitation } = useUserManagement()
+  const { user, signOut } = useAuth()
+  const [signingOut, setSigningOut] = useState(false)
   
   const [invitation, setInvitation] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -56,11 +59,21 @@ const InviteAcceptPage = () => {
     fetchInvitation()
   }, [token])
 
-  useEffect(() => {
-    if (error && userProfile) {
-      navigate('/', { replace: true })
+  // CHG-0005: errors are always shown here. (Before, an error while someone
+  // else was signed in on this browser silently opened their dashboard.)
+  const signedInEmail: string | null = user?.email ? String(user.email).toLowerCase() : null
+  const invitedEmail: string | null = invitation?.email ? String(invitation.email).toLowerCase() : null
+  const signedInAsSomeoneElse = !!signedInEmail && !!invitedEmail && signedInEmail !== invitedEmail
+  const signedInAsInvitee = !!signedInEmail && !!invitedEmail && signedInEmail === invitedEmail
+
+  const handleSignOut = async () => {
+    setSigningOut(true)
+    try {
+      await signOut()
+    } finally {
+      setSigningOut(false)
     }
-  }, [error, userProfile, navigate])
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -159,6 +172,32 @@ const InviteAcceptPage = () => {
             </div>
           </div>
 
+          {signedInAsSomeoneElse || signedInAsInvitee ? (
+            <div className="space-y-4">
+              <div className="bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg text-sm">
+                {signedInAsSomeoneElse
+                  ? <>You're signed in as <strong>{user?.email}</strong> on this browser. Sign out to accept this invitation for <strong>{invitation?.email}</strong>.</>
+                  : <>You're already signed in as <strong>{user?.email}</strong>. Sign out first if you want to accept this invitation with a new password.</>}
+              </div>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="w-full flex justify-center py-3 px-4 text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400"
+              >
+                {signingOut ? 'Signing out...' : 'Sign out'}
+              </button>
+              {signedInAsInvitee && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/', { replace: true })}
+                  className="w-full py-2 px-4 text-sm font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100"
+                >
+                  Go to Adminizer
+                </button>
+              )}
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
@@ -248,6 +287,7 @@ const InviteAcceptPage = () => {
               )}
             </button>
           </form>
+          )}
         </div>
       </div>
     </div>
