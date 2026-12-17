@@ -58,17 +58,23 @@ This follows the audit recommendation: **one source of truth**, the existing **"
   - Operations Center → Legal & Compliance: the new PCI and Arizona cards;
   - the Department Tools list;
   - the Arizona widget is removed.
-- **Code files (estimate):**
-  - `src/components/ToolRegistry/RegistryToolCard.tsx`: status cards show the status box;
-  - new `src/components/ToolRegistry/StatusCardPanel.tsx`: status, next due date, owner, check box;
-  - new `src/components/ToolRegistry/ToolResourcesList.tsx`;
+- **Code files:**
+  - new `src/components/ToolRegistry/StatusCardPanel.tsx`: status, next due date, owner and, for the Arizona card, the standing check;
+  - new `src/components/ToolRegistry/ToolResourcesList.tsx`: the how-to resources list;
   - new `src/services/toolResourcesService.ts`;
-  - new `src/utils/statusCard.ts`: picks the worst status among linked items, with tests;
-  - `src/types/departmentTools.ts`;
-  - `src/services/complianceService.ts`;
-  - `src/components/Operations/OperationsPage.tsx`: removes the widget and the misspelled link card;
-  - delete `src/components/Operations/CorporateStatusWidget.tsx`.
-- **Database:** new migration `supabase/migrations/2026121712xxxx_status_cards.sql`, plus a snapshot and a rollback script in `supabase/rollbacks/`.
+  - new `src/utils/statusCard.ts` (worst status wins) and its tests, `tests/statusCard.test.ts`;
+  - `src/components/ToolRegistry/RegistryToolCard.tsx` and `RegistryToolsSection.tsx`: status cards show the panel, the resources and the website button;
+  - `src/services/complianceService.ts`: linked items, saving the checked standing, and a signal so the cards refresh as soon as an item changes on the page;
+  - `src/types/compliance.ts`, `src/types/departmentTools.ts`;
+  - `src/components/Operations/OperationsPage.tsx`: old widget and misspelled link card removed;
+  - deleted `src/components/Operations/CorporateStatusWidget.tsx`;
+  - `package.json`: new check `npm run test:status-cards`.
+- **Database:**
+  - migration `supabase/migrations/20261217120000_status_cards.sql`;
+  - snapshot `supabase/rollbacks/20261217120000_status_cards.snapshot.sql`;
+  - rollback `supabase/rollbacks/20261217120000_status_cards.rollback.sql`.
+
+  The compliance status view is re-created with the same definition so that it includes the two new fields.
 - **Settings (Netlify, Supabase, GitHub):** none. No new secrets.
 
 ## Plan
@@ -101,19 +107,35 @@ This follows the audit recommendation: **one source of truth**, the existing **"
 
   No existing data is changed or removed.
 - **Backup confirmed:** (to fill in: snapshot output saved on YYYY-MM-DD)
-- **Migration file(s):** to be written
-- **Undo steps:** run the rollback script. It:
-  1. unlinks the Arizona item;
-  2. removes the Arizona tool row;
-  3. drops the two columns;
-  4. removes the bucket's policies and the bucket. It refuses if files are still in it, and says so;
-  5. drops `tool_resources`.
+- **Migration file(s):** `20261217120000_status_cards.sql`. Run order:
+  1. its snapshot;
+  2. the migration;
+  3. its verification block.
+
+  Dev first, then production.
+- **Undo steps:** first empty the `tool-resources` bucket in Storage, then run the rollback script. It:
+  1. removes the bucket's file rules and the resources table;
+  2. removes the Arizona tool row, which unlinks the Arizona item automatically;
+  3. removes the bucket. It stops, and undoes nothing, if files are still in it;
+  4. drops the two columns and re-creates the status view exactly as before.
 
 ## Deviations
 None.
 
 ## Tests and checks
-(To fill in.)
+2026-12-17, on branch `chg-0007-status-cards`, before the migration was run anywhere:
+- `npx tsc --noEmit -p .`: passed.
+- `npm run typecheck:functions`: passed.
+- `npm run test:reminders`: 17 of 17 passed.
+- `npm run test:invitations`: 20 of 20 passed.
+- `npm run test:status-cards` (new): 7 of 7 passed. These tests cover:
+  - Current → Due Soon → Overdue as the scan date moves;
+  - Needs date;
+  - no linked items;
+  - the Arizona item's states.
+- `npm run lint`: 0 errors, 381 warnings. That's 3 fewer than the known 384, because the old widget is gone.
+- `npm run build:development`: built.
+- Local dev server: starts. The sign-in page shows no new errors. Hand tests wait for the migration on dev.
 
 ## How to check by hand
 1. **PCI card changes with the dates.** Open Legal & Compliance as an admin.
@@ -132,6 +154,10 @@ None.
    - Reload on another computer → it's still there.
 5. **Department access.** Sign in as a user without Legal & Compliance access → neither card nor any resource is visible. Opening a resource's address directly also fails.
 6. **Reminders still work.** Admin → "Send test notification" still works, and the Arizona item still appears in reminders.
+7. **Fallback (replaces the "lookup is blocked" test, as there is no live lookup).**
+   - With no "Standing" recorded yet, the Arizona card says "Not checked yet" and "Last checked: —". The rest of the page works normally.
+   - If the linked items can't be loaded (for example with the network off in the browser's developer tools), each card says "Status unavailable: could not load the linked compliance items" instead of breaking the page.
+8. **No linked items.** Temporarily unlink both PCI items (edit each one → Linked tool: none) → the PCI card says "No linked items". It does not say Current. Link them again afterwards.
 
 ## Undo steps
 1. Revert the pull request on `main` (and on `production-redemption` if it was released).
