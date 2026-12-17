@@ -5,7 +5,7 @@
 | Status | Testing: built and checked locally; next, dev site |
 | Risk | Low for the code; the file deletion is permanent, but the owner confirmed all production data is test data |
 | Branch | chg-0006-housekeeping |
-| Pull request(s) | (none yet) |
+| Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/49 |
 | Opened | 2026-12-17 |
 
 ## Plain English
