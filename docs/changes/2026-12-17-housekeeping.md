@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Passed on dev; next, release to production |
+| Status | Done |
 | Risk | Low for the code; the file deletion is permanent, but the owner confirmed all production data is test data |
 | Branch | chg-0006-housekeeping |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/49 |
@@ -190,6 +190,16 @@ On the **dev** site, after merging:
 - CHG-0006 didn't touch the chat. The chat never used the deleted key.
 - Fixing it belongs to the future "AI features" phase. That phase should also hide the chat until it's set up, rather than show a greyed-out box.
 
+**Production, 2026-12-17 (run by the owner):** released with [#51](https://github.com/kylesean-krawczyk/Adminizer/pull/51), which the owner merged because the branch protection rule requires them to. The deploy published, and the site works as normal.
+
+**Found afterwards:** some documents still listed on the live site now show a "can't be found" error when opened, because their files were deleted in Supabase Storage directly. A document in Adminizer has two parts:
+- a **list entry** (a row in the `documents` table);
+- its **file** (in Storage).
+
+Deleting in the Storage screen removes only the file; the list entry stays. The owner will delete these entries from the Adminizer dashboard, which removes both parts. It works even when the file is already gone.
+
+**Lesson:** delete documents through Adminizer, not in Supabase directly.
+
 ## Undo steps
 1. **Code:** revert the pull request's merge commit on `main`, and on `production-redemption` if promoted.
 2. **AI key:** not undone; a deleted key stays deleted. Create a new key only when the server program exists, and store it in a Netlify setting **without** a `VITE_` prefix.
@@ -198,3 +208,5 @@ On the **dev** site, after merging:
 ## Approvals
 - Plan approved by owner: 2026-12-17, including the three decisions above
 - Merge approved by owner: 2026-12-17 ("Yes, merge it"), into `main` for dev testing
+- Released to production: 2026-12-17 ([#51](https://github.com/kylesean-krawczyk/Adminizer/pull/51))
+- Change closed by owner: 2026-12-17 ("Let's close it out")
