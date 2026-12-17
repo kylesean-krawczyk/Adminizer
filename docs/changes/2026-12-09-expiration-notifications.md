@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Live on production with sending on; last check (7:00 scheduled run) on 2026-12-10 |
+| Status | Done |
 | Risk | Medium: sends real emails to staff and adds two database tables; no existing data is changed |
 | Branch | chg-0002-expiration-notifications |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/35 |
@@ -280,4 +280,4 @@ Run on 2026-12-09:
 - Plan approved by owner: 2026-12-09
 - Merge approved by owner: 2026-12-09 (the owner merged #35 into `main` and promoted it with #37)
 - Sending on production approved by owner: 2026-12-09 (after reviewing the live practice run)
-- Change closed by owner: (pending the 2026-12-10 scheduled-run check)
+- Change closed by owner: 2026-12-17 ("Close chg-0002")

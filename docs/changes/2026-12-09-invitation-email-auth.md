@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Passed on the dev site; releasing to production together with CHG-0004 |
+| Status | Done |
 | Risk | Low: one email feature changes how it checks who is asking; no database changes |
 | Branch | chg-0003-invitation-email-auth |
 | Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/39 |
@@ -99,4 +99,6 @@ Before merging: in Supabase → **Edge Functions**, on both the dev and producti
 
 ## Approvals
 - Plan approved by owner: 2026-12-09
-- Merge approved by owner: (pending)
+- Merge approved by owner: 2026-12-09 (the owner merged #39 into `main` for dev testing)
+- Released to production: 2026-12-10, with CHG-0004 ([#43](https://github.com/kylesean-krawczyk/Adminizer/pull/43))
+- Change closed by owner: 2026-12-17 ("Yes, both")
