@@ -26,6 +26,11 @@ export interface ExternalDataSource {
   description: string;
 }
 
+// CHG-0006: AI keys never go into the browser app. AI analysis needs a server
+// program (/.netlify/functions/anthropic-proxy) holding the key; until it
+// exists, say so plainly.
+const AI_NOT_SET_UP = 'AI analysis is not set up yet. An administrator needs to connect it before it can be used.'
+
 export class AIService {
   static async analyzeWithAI(request: AIAnalysisRequest): Promise<AIAnalysisResponse> {
     try {
@@ -41,6 +46,7 @@ export class AIService {
       };
     } catch (error) {
       console.error('AI Analysis Error:', error);
+      if (error instanceof Error && error.message === AI_NOT_SET_UP) throw error;
       throw new Error('Failed to complete AI analysis. Please try again.');
     }
   }
@@ -59,6 +65,10 @@ export class AIService {
         })
       });
 
+      if (response.status === 404) {
+        throw new Error(AI_NOT_SET_UP);
+      }
+
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(`Netlify Function error: ${response.status} - ${errorData.error || response.statusText}`);
@@ -73,26 +83,9 @@ export class AIService {
 
   static async testConnection(): Promise<{ success: boolean; message: string }> {
     try {
-      const anthropicKey = import.meta.env.VITE_ANTHROPIC_API_KEY;
-      if (anthropicKey) {
-        return {
-          success: true,
-          message: 'Anthropic Claude API key found. Using Netlify function for AI analysis.'
-        };
-      }
-
-      const openaiKey = import.meta.env.VITE_OPENAI_API_KEY;
-      if (openaiKey) {
-        return {
-          success: true,
-          message: 'OpenAI API key found. Using Netlify function for AI analysis.'
-        };
-      }
-
-      return {
-        success: false,
-        message: 'No AI service configured. Please add VITE_ANTHROPIC_API_KEY or VITE_OPENAI_API_KEY to your environment variables.'
-      };
+      const response = await fetch('/.netlify/functions/anthropic-proxy', { method: 'OPTIONS' });
+      if (response.status === 404) return { success: false, message: AI_NOT_SET_UP };
+      return { success: true, message: 'AI analysis service found.' };
     } catch (error) {
       return {
         success: false,
