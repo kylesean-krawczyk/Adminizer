@@ -16,6 +16,7 @@
     "lint": "eslint . --report-unused-disable-directives",
     "test:reminders": "node --experimental-strip-types --test netlify/lib/compliance/reminderRules.test.ts netlify/lib/compliance/job.test.ts",
     "test:invitations": "node --experimental-strip-types --test netlify/lib/invitations/sendInvitation.test.ts netlify/lib/invitations/acceptInvitation.test.ts",
+    "test:status-cards": "node --experimental-strip-types --test tests/statusCard.test.ts",
     "typecheck:functions": "tsc -p tsconfig.netlify.json",
     "preview": "vite preview",
     "preview:demo": "npm run build:demo-local && vite preview --mode demo --base /",

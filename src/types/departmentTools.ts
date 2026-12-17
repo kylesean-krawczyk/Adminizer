@@ -8,7 +8,7 @@ export type ToolIntegrationType = 'api' | 'launch_link' | 'status_card'
 export const TOOL_INTEGRATION_TYPES: Array<{ value: ToolIntegrationType; label: string; description: string }> = [
   { value: 'launch_link', label: 'Launch link', description: 'Opens the tool’s website in a new tab' },
   { value: 'api', label: 'API', description: 'Connected through an API integration' },
-  { value: 'status_card', label: 'Status card', description: 'Shows a status summary (status tracking arrives in a later phase)' }
+  { value: 'status_card', label: 'Status card', description: 'Shows a status worked out from the compliance items linked to this tool' }
 ]
 
 export const integrationTypeLabel = (type: ToolIntegrationType): string =>
@@ -56,3 +56,23 @@ export type RegistryToolInput = Pick<
   | 'notes'
   | 'is_active'
 >
+
+/** Phase 5: a how-to resource for a tool (public.tool_resources). */
+export interface ToolResource {
+  id: string
+  organization_id: string
+  tool_id: string
+  resource_type: 'file' | 'link'
+  title: string
+  url: string | null
+  file_path: string | null
+  file_name: string | null
+  file_size: number | null
+  mime_type: string | null
+  created_by: string | null
+  created_at: string
+}
+
+/** Must match the tool-resources bucket's limits in migration 20261217120000. */
+export const TOOL_RESOURCE_MAX_FILE_BYTES = 25 * 1024 * 1024
+export const TOOL_RESOURCE_ACCEPTED_FILE_TYPES = ['application/pdf']

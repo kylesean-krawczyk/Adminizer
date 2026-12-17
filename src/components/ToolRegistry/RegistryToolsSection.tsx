@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Plus, Wrench } from 'lucide-react'
 import { useUserManagement } from '../../hooks'
 import { useRegistryTools } from '../../hooks/useRegistryTools'
 import { useDepartmentOptions } from '../../hooks/useDepartmentOptions'
 import { createTool, updateTool } from '../../services/toolRegistryDataService'
+import { fetchOrganizationMemberNames } from '../../services/complianceService'
 import type { RegistryTool, RegistryToolInput } from '../../types/departmentTools'
 import RegistryToolCard from './RegistryToolCard'
 import RegistryToolFormModal from './RegistryToolFormModal'
@@ -25,6 +26,21 @@ const RegistryToolsSection = ({ departmentId, color = 'gray' }: RegistryToolsSec
   const departmentOptions = useDepartmentOptions()
   const [editing, setEditing] = useState<RegistryTool | null>(null)
   const [creating, setCreating] = useState(false)
+  const [memberNames, setMemberNames] = useState<Map<string, string>>(new Map())
+  const hasStatusCard = tools.some(t => t.integration_type === 'status_card')
+
+  // Owner names for status cards (non-admins do not get the full users list).
+  useEffect(() => {
+    if (hasStatusCard) fetchOrganizationMemberNames().then(setMemberNames)
+  }, [hasStatusCard])
+
+  const viewer = useMemo(() => ({
+    isAdmin,
+    userId: userProfile?.id ?? null,
+    organizationId: organization?.id ?? null,
+    organizationName: organization?.name ?? null,
+    memberNames
+  }), [isAdmin, userProfile?.id, organization?.id, organization?.name, memberNames])
 
   const ownerOptions = useMemo(
     () => users.filter(u => u.is_active).map(u => ({ id: u.id, label: u.full_name || u.email })),
@@ -82,6 +98,7 @@ const RegistryToolsSection = ({ departmentId, color = 'gray' }: RegistryToolsSec
               tool={tool}
               color={color}
               onEdit={isAdmin ? setEditing : undefined}
+              viewer={viewer}
             />
           ))}
         </div>

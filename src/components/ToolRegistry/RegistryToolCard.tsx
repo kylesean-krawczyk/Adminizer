@@ -1,6 +1,8 @@
 import { ExternalLink, Settings, User, KeyRound, Phone, Mail, Activity, Plug, Link2 } from 'lucide-react'
 import type { RegistryTool } from '../../types/departmentTools'
 import { integrationTypeLabel } from '../../types/departmentTools'
+import StatusCardPanel, { type StatusCardViewer } from './StatusCardPanel'
+import ToolResourcesList from './ToolResourcesList'
 
 interface RegistryToolCardProps {
   tool: RegistryTool
@@ -8,6 +10,8 @@ interface RegistryToolCardProps {
   color?: string
   /** Shown to admins only. */
   onEdit?: (tool: RegistryTool) => void
+  /** Needed for status cards (Phase 5); without it a status card shows no status. */
+  viewer?: StatusCardViewer & { organizationId: string | null }
 }
 
 const typeIcon = {
@@ -19,11 +23,12 @@ const typeIcon = {
 const isSafeUrl = (url: string | null): url is string => !!url && /^https?:\/\//i.test(url)
 
 /** A registry tool card. Owner and integration type are always shown. */
-const RegistryToolCard = ({ tool, color = 'gray', onEdit }: RegistryToolCardProps) => {
+const RegistryToolCard = ({ tool, color = 'gray', onEdit, viewer }: RegistryToolCardProps) => {
   const TypeIcon = typeIcon[tool.integration_type] || Link2
   const ownerName = tool.owner ? tool.owner.full_name || tool.owner.email : null
   const hasVendor = tool.vendor_contact_name || tool.vendor_contact_phone || tool.vendor_contact_email
-  const canOpen = tool.integration_type !== 'status_card' && isSafeUrl(tool.url)
+  const isStatusCard = tool.integration_type === 'status_card'
+  const canOpen = isSafeUrl(tool.url)
 
   return (
     <div className={`border rounded-lg p-6 hover:shadow-md transition-shadow flex flex-col ${
@@ -71,6 +76,8 @@ const RegistryToolCard = ({ tool, color = 'gray', onEdit }: RegistryToolCardProp
         )}
       </div>
 
+      {isStatusCard && viewer && <StatusCardPanel tool={tool} viewer={viewer} />}
+
       {tool.notes && (
         <p className="text-xs text-blue-600 bg-blue-50 p-2 rounded mb-3">{tool.notes}</p>
       )}
@@ -94,12 +101,17 @@ const RegistryToolCard = ({ tool, color = 'gray', onEdit }: RegistryToolCardProp
         </div>
       )}
 
+      {isStatusCard && viewer && (
+        <ToolResourcesList
+          toolId={tool.id}
+          organizationId={viewer.organizationId}
+          actorId={viewer.userId}
+          canManage={viewer.isAdmin}
+        />
+      )}
+
       <div className="mt-auto pt-2">
-        {tool.integration_type === 'status_card' ? (
-          <p className="text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded p-2">
-            Status tracking for this tool arrives in a later phase.
-          </p>
-        ) : canOpen ? (
+        {canOpen ? (
           <a
             href={tool.url!}
             target="_blank"
@@ -110,7 +122,9 @@ const RegistryToolCard = ({ tool, color = 'gray', onEdit }: RegistryToolCardProp
             <ExternalLink className="h-4 w-4 ml-2" />
           </a>
         ) : (
-          <p className="text-xs text-gray-500">No link set.</p>
+          <p className="text-xs text-gray-500">
+            {isStatusCard ? 'No website link set yet. An admin can add it with the edit button.' : 'No link set.'}
+          </p>
         )}
       </div>
     </div>

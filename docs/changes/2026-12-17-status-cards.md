@@ -1,0 +1,147 @@
+# CHG-0007: Status cards for PCI compliance and the Arizona Corporation Commission (Phase 5)
+
+| | |
+|---|---|
+| Status | In progress |
+| Risk | Medium: one new table, a new private file area and two new columns on an existing table. All additions; nothing is removed from the database. |
+| Branch | chg-0007-status-cards |
+| Pull request(s) | |
+| Opened | 2026-12-17 |
+
+## Plain English
+Legal & Compliance gets two "status cards": boxes on the page that show at a glance whether something is up to date.
+
+### A. PCI Compliance card
+PCI means the card-payment security rules that apply because the church takes gifts by card (through Pushpay).
+
+- **Status is worked out, not typed in.** The card reads the two compliance items that are already linked to it: **PCI quarterly scan** and **PCI annual attestation**. The card shows the worse of the two:
+  - **Current**: both are due more than 90 days from now;
+  - **Due Soon**: one is due within 90 days;
+  - **Overdue**: one is past its due date;
+  - **Needs date**: an item has no due date yet.
+
+  The card also shows the next due date and who owns that item. Change an item's due date and the card changes too. These are the same items that already send the email and bell reminders, so the card and the reminders always agree.
+- **A button to open the scan vendor's website.** The address comes from the tool list. An admin types it in with the existing Edit tool screen, because we don't have it yet.
+- **How-to resources.** A small list under the card holds Pushpay's PCI guidance PDFs (uploaded into a private file area and opened through short-lived links, like compliance documents) and/or web links. Anyone who can see Legal & Compliance can open them. Only admins can add or remove them.
+- **No live vendor data.** The card doesn't claim to talk to the scan vendor. That would only be added if you confirm a vendor connection exists.
+
+### B. Arizona Corporation Commission card
+This follows the audit recommendation: **one source of truth**, the existing **"Annual Arizona report"** compliance item.
+
+- **Replaces the old "Corporate Status Dashboard" widget.** That widget saved everything in each person's own browser.
+- **The card reads from the compliance item and saves through it.** The card always shows:
+  - **Annual report status:** Current / Due Soon / Overdue, worked out from the item's due date, as everywhere else. The old widget's own 30-day rule goes away.
+  - **Annual report due date.** This is the compliance item's date, so the Phase 4 reminders already cover it.
+  - **Standing on eCorp:** for example "Active" or "Not in good standing", plus the **date it was last checked**. Someone looks it up on the Commission's site and records it on the card.
+  - **The organization's real name**, instead of the fixed "Redemption Church Flagstaff".
+  - **Buttons to open eCorp and its entity search.**
+- **Who can update it:** admins, plus the item's owner and backup owner. These are the same people who can already edit the item.
+- **No live lookup from the Commission's site (eCorp).** eCorp has no public data feed. Reading its pages automatically would break whenever the site changes, and the site's terms may not allow it. If a live lookup is wanted later, it would be its own change: checked once a day on the server, with "Status unavailable, last checked [date]" when it fails.
+- **"Arizona Corporation Commission" moves into the tool list** as a status card, like E-Verify did in Phase 2. The old hard-coded link card, which spelled it "Corporate", is removed.
+
+## Why
+- Phase 5 of the build plan.
+- The audit of the Arizona card found five problems:
+  1. its details lived only in one browser;
+  2. the organization name was fixed in the code;
+  3. it sent no reminders;
+  4. it duplicated the "Annual Arizona report" item;
+  5. the portal name was misspelled.
+
+## Risk
+- **New database pieces.** If a security rule is wrong, someone without Legal & Compliance access could see a resource. The test list checks this with a user who has no Legal access.
+- **Old browser-only details on the Arizona card are not carried over.** You confirmed all production data so far is test data (2026-12-17). Anyone who typed real details into the old card would re-enter them on the new card.
+- **The cards depend on the linked items.** If someone unlinks a PCI item from the tool, the card stops counting it. The card says "No linked compliance items" rather than showing Current.
+
+## What was touched
+- **Screens / features:**
+  - Operations Center → Legal & Compliance: the new PCI and Arizona cards;
+  - the Department Tools list;
+  - the Arizona widget is removed.
+- **Code files (estimate):**
+  - `src/components/ToolRegistry/RegistryToolCard.tsx`: status cards show the status box;
+  - new `src/components/ToolRegistry/StatusCardPanel.tsx`: status, next due date, owner, check box;
+  - new `src/components/ToolRegistry/ToolResourcesList.tsx`;
+  - new `src/services/toolResourcesService.ts`;
+  - new `src/utils/statusCard.ts`: picks the worst status among linked items, with tests;
+  - `src/types/departmentTools.ts`;
+  - `src/services/complianceService.ts`;
+  - `src/components/Operations/OperationsPage.tsx`: removes the widget and the misspelled link card;
+  - delete `src/components/Operations/CorporateStatusWidget.tsx`.
+- **Database:** new migration `supabase/migrations/2026121712xxxx_status_cards.sql`, plus a snapshot and a rollback script in `supabase/rollbacks/`.
+- **Settings (Netlify, Supabase, GitHub):** none. No new secrets.
+
+## Plan
+1. Write the migration:
+   - **New table `tool_resources`:** one row per PDF or web link, tied to a tool. Its security rules:
+     - **Read:** people in the organization who can access the tool's department (`has_department_access`).
+     - **Add / remove:** admins only.
+     - **Super admins:** everything.
+     - **People who aren't signed in:** nothing.
+   - **New private file area (bucket) `tool-resources`:** PDFs only, 25 MB limit. Files are stored as `<organization>/<tool>/<file>`. They open through short-lived signed links, with the same read rule as the table.
+   - **Two new optional fields on `compliance_items`:** `external_status` (for example "Active") and `external_status_checked_on` (a date). Owners and backups may edit them, like other item details.
+   - **For every organization:**
+     - add "Arizona Corporation Commission" to the Legal tool list (status card, `https://ecorp.azcc.gov/`);
+     - link the "Annual Arizona report" item to it, only if that item isn't already linked to something else.
+   - A verification block at the end.
+2. Write the snapshot script (the backup record) and the rollback script (the undo).
+3. Build the status-card logic and its tests.
+4. Build the card screens and the resources list.
+5. Remove the old widget and the misspelled link card.
+6. Run all checks: type checks, reminder tests, invitation tests, lint, build.
+7. Test by hand on local dev, then open a pull request to `main`.
+
+## Database changes
+- **What data changes:**
+  - one new empty table;
+  - one new empty private bucket;
+  - two new empty columns on `compliance_items`;
+  - one new tool-list row per organization;
+  - "Annual Arizona report" gets linked to that tool.
+
+  No existing data is changed or removed.
+- **Backup confirmed:** (to fill in: snapshot output saved on YYYY-MM-DD)
+- **Migration file(s):** to be written
+- **Undo steps:** run the rollback script. It:
+  1. unlinks the Arizona item;
+  2. removes the Arizona tool row;
+  3. drops the two columns;
+  4. removes the bucket's policies and the bucket. It refuses if files are still in it, and says so;
+  5. drops `tool_resources`.
+
+## Deviations
+None.
+
+## Tests and checks
+(To fill in.)
+
+## How to check by hand
+1. **PCI card changes with the dates.** Open Legal & Compliance as an admin.
+   - Set "PCI quarterly scan" due 200 days out and "PCI annual attestation" 300 days out → the PCI card shows **Current**.
+   - Change the scan to 30 days out → **Due Soon**, with that date and its owner.
+   - Change it to yesterday → **Overdue**.
+2. **PCI launch link.** Edit the PCI tool and add the vendor's website → an "Open" button appears and opens it in a new tab.
+3. **PCI resources.**
+   - Upload a PDF → it opens.
+   - Add a web link → it opens.
+   - As a non-admin with Legal access, you can open both but see no Add or Remove buttons.
+4. **Arizona card.**
+   - It shows your organization's real name, the annual report status and due date from the "Annual Arizona report" item, and the eCorp buttons.
+   - Change the item's due date → the card changes.
+   - Record "Active", checked today → you see it with today's date.
+   - Reload on another computer → it's still there.
+5. **Department access.** Sign in as a user without Legal & Compliance access → neither card nor any resource is visible. Opening a resource's address directly also fails.
+6. **Reminders still work.** Admin → "Send test notification" still works, and the Arizona item still appears in reminders.
+
+## Undo steps
+1. Revert the pull request on `main` (and on `production-redemption` if it was released).
+2. Run the rollback script in the Supabase SQL editor: dev first, then production.
+
+## Decisions for the owner (answered 2026-12-17)
+1. **Change number:** Phase 5 is CHG-0007; the Dashboard crash fix becomes CHG-0008. Approved.
+2. **Who adds resources:** admins only. Approved.
+3. **Arizona standing choices:** fixed list: Active / Inactive / Not in good standing / Unknown. Approved.
+
+## Approvals
+- Plan approved by owner: 2026-12-17
+- Merge approved by owner:
