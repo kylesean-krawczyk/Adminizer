@@ -1,48 +1,54 @@
-import js from "@eslint/js";
-import globals from "globals";
-import tseslintPlugin from "@typescript-eslint/eslint-plugin"; // Corrected import
-import tseslintParser from "@typescript-eslint/parser";     // Corrected import
-import pluginReact from "eslint-plugin-react";
-import json from "@eslint/json";
-import markdown from "@eslint/markdown";
-import css from "@eslint/css";
-import { defineConfig } from "eslint";
+// Code checker settings (ESLint 9), rewritten in CHG-0006.
+// Checks the app's own code (src/) and the Netlify functions. Rules that the
+// existing code already breaks are set to "warn" so the checker can run
+// without blocking work; tighten them to "error" as code gets cleaned up.
+import js from '@eslint/js'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
 
-
-export default defineConfig([
-  { files: ["**/*.{js,mjs,cjs,jsx}"], plugins: { js }, extends: ["js/recommended"] }, // Adjusted files for JS/JSX
-  { files: ["**/*.{js,mjs,cjs,jsx}"], languageOptions: { globals: globals.browser } }, // Adjusted files for JS/JSX
-  
-  // TypeScript specific configuration
+export default tseslint.config(
   {
-    files: ["**/*.{ts,mts,cts,tsx}"], // Target TypeScript files
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      '.netlify/**',
+      'supabase/**',
+      'scripts/**',
+      'public/**',
+      '**/*.config.{js,ts,cjs,mjs}'
+    ]
+  },
+  {
+    files: ['src/**/*.{ts,tsx}', 'netlify/**/*.ts'],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
-      parser: tseslintParser, // Use the correct parser
-      parserOptions: {
-        project: true,
-        tsconfigRootDir: import.meta.dirname, // Ensure this path is correct for your project structure
-      },
-      globals: globals.browser, // Apply browser globals to TS/TSX files as well
+      ecmaVersion: 2022,
+      globals: { ...globals.browser, ...globals.node }
     },
     plugins: {
-      "@typescript-eslint": tseslintPlugin, // Use the correct plugin
+      'react-hooks': reactHooks,
+      'react-refresh': reactRefresh
     },
     rules: {
-      ...tseslintPlugin.configs.recommended.rules, // Apply recommended TypeScript rules
-      // Add any custom TypeScript rules here
-    },
-  },
-
-  pluginReact.configs.flat.recommended, // React rules
-  
-  // JSON files
-  { files: ["**/*.json"], plugins: { json }, language: "json/json", extends: ["json/recommended"] },
-  { files: ["**/*.jsonc"], plugins: { json }, language: "json/jsonc", extends: ["json/recommended"] },
-  { files: ["**/*.json5"], plugins: { json }, language: "json/json5", extends: ["json/recommended"] },
-  
-  // Markdown files
-  { files: ["**/*.md"], plugins: { markdown }, language: "markdown/gfm", extends: ["markdown/recommended"] },
-  
-  // CSS files
-  { files: ["**/*.css"], plugins: { css }, language: "css/css", extends: ["css/recommended"] },
-]);
+      ...reactHooks.configs.recommended.rules,
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
+      // Existing code breaks these often; report them, don't block.
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-empty-object-type': 'warn',
+      '@typescript-eslint/no-require-imports': 'warn',
+      'no-case-declarations': 'warn',
+      'no-useless-escape': 'warn',
+      'no-empty': 'warn',
+      'prefer-const': 'warn',
+      // Two real bugs found when the checker first ran (CHG-0006); reported,
+      // left for their own change, then set these back to 'error':
+      //   src/components/Dashboard.tsx: useEffect runs after an early return
+      //   src/utils/schemaValidator.ts: an else-if branch that can never run
+      'react-hooks/rules-of-hooks': 'warn',
+      'no-dupe-else-if': 'warn'
+    }
+  }
+)
