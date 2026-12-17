@@ -5,7 +5,7 @@
 | Status | Testing: built and checked locally; next, dev site |
 | Risk | Medium: changes how invitations are accepted, and can unlock a sign-in account |
 | Branch | chg-0005-reinvite-removed-people |
-| Pull request(s) | (none yet) |
+| Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/45 |
 | Opened | 2026-12-17 |
 
 ## Plain English
