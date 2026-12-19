@@ -106,7 +106,7 @@ This follows the audit recommendation: **one source of truth**, the existing **"
   - "Annual Arizona report" gets linked to that tool.
 
   No existing data is changed or removed.
-- **Backup confirmed:** (to fill in: snapshot output saved on YYYY-MM-DD)
+- **Backup confirmed:** dev: the owner ran the snapshot and saved its output on 2026-12-19, before the migration. Production: to fill in.
 - **Migration file(s):** `20261217120000_status_cards.sql`. Run order:
   1. its snapshot;
   2. the migration;
@@ -120,7 +120,13 @@ This follows the audit recommendation: **one source of truth**, the existing **"
   4. drops the two columns and re-creates the status view exactly as before.
 
 ## Deviations
-None.
+1. **2026-12-19: the entity search link was wrong** (found by the owner in hand testing; fix requested by the owner).
+   - The "Search entity status" button pointed to the old eCorp address, which now leads to a business login page.
+   - It now opens the public search, which needs no login: `https://arizonabusinesscenter.azcc.gov/businesssearch`.
+   - The Commission's site is now called the "Arizona Business Center", so the card says "Standing on the Arizona Business Center" instead of "eCorp".
+   - Code only; no database change.
+   - Also found while checking `https://arizonabusinesscenter.azcc.gov/businessinfo` for the owner: the site's business details are protected by reCAPTCHA (a "prove you're human" check). This confirms a live automatic lookup isn't possible without getting around that check, which we won't do. Recording the standing by hand stays the right approach.
+   - The tool's own website link in the database is still `https://ecorp.azcc.gov/`. It forwards to the Arizona Business Center home page, so it works. An admin can change it with the tool's Edit button; no migration is needed.
 
 ## Tests and checks
 2026-12-17, on branch `chg-0007-status-cards`, before the migration was run anywhere:
@@ -136,6 +142,13 @@ None.
 - `npm run lint`: 0 errors, 381 warnings. That's 3 fewer than the known 384, because the old widget is gone.
 - `npm run build:development`: built.
 - Local dev server: starts. The sign-in page shows no new errors. Hand tests wait for the migration on dev.
+
+2026-12-19, dev database (`qjmlvvniouypfdlidpgr`):
+- The owner ran the migration and its verification block.
+- Verification 4, storage rules: 3 rows (read, upload, delete), as expected.
+- Verification 4, `tool_resources` rules: to confirm (expect 4).
+- Owner decision: the PCI and Arizona compliance items stay visible to everyone with Legal & Compliance access (not admin-only), so everyone sees the same card status.
+- Hand tests: in progress.
 
 ## How to check by hand
 1. **PCI card changes with the dates.** Open Legal & Compliance as an admin.

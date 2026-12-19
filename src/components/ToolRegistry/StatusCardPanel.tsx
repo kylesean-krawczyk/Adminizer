@@ -31,8 +31,9 @@ interface StatusCardPanelProps {
  */
 const CHECKED_STANDING_TOOLS: Record<string, { siteName: string; searchUrl: string }> = {
   'arizona corporation commission': {
-    siteName: 'eCorp',
-    searchUrl: 'https://ecorp.azcc.gov/EntitySearch/PublicSearch'
+    // eCorp became the Arizona Business Center; its public search needs no login.
+    siteName: 'the Arizona Business Center',
+    searchUrl: 'https://arizonabusinesscenter.azcc.gov/businesssearch'
   }
 }
 
@@ -176,7 +177,7 @@ const StatusCardPanel = ({ tool, viewer }: StatusCardPanelProps) => {
             </span>
           </p>
           <p className="text-xs text-gray-500 mt-1">
-            Checked by hand on {standingConfig.siteName}; it has no public data feed.
+            Checked by hand on {standingConfig.siteName}; its search has no public data feed and is protected against automated lookups.
           </p>
 
           <div className="flex flex-wrap gap-2 mt-2">
