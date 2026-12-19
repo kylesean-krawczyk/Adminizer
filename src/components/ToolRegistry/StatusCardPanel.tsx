@@ -29,10 +29,11 @@ interface StatusCardPanelProps {
  * own site, with the date it was checked. Matched by name (lower case), as
  * seeded by migration 20261217120000.
  */
-const CHECKED_STANDING_TOOLS: Record<string, { siteName: string; searchUrl: string }> = {
+const CHECKED_STANDING_TOOLS: Record<string, { heading: string; siteName: string; searchUrl: string }> = {
   'arizona corporation commission': {
-    // eCorp became the Arizona Business Center; its public search needs no login.
-    siteName: 'the Arizona Business Center',
+    heading: 'Standing on Arizona Corporate Status',
+    // The Commission's public business search (Arizona Business Center) needs no login.
+    siteName: 'the Arizona Corporation Commission business search',
     searchUrl: 'https://arizonabusinesscenter.azcc.gov/businesssearch'
   }
 }
@@ -161,7 +162,7 @@ const StatusCardPanel = ({ tool, viewer }: StatusCardPanelProps) => {
         <div className="border border-gray-200 rounded p-3 text-sm">
           <h4 className="font-medium text-gray-900 flex items-center mb-1">
             <Building className="h-4 w-4 mr-1 text-gray-500" />
-            Standing on {standingConfig.siteName}
+            {standingConfig.heading}
           </h4>
           {viewer.organizationName && <p className="text-gray-700 mb-1">{viewer.organizationName}</p>}
           <p className="flex flex-wrap items-center gap-2">

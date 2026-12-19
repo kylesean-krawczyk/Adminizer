@@ -123,7 +123,7 @@ This follows the audit recommendation: **one source of truth**, the existing **"
 1. **2026-12-19: the entity search link was wrong** (found by the owner in hand testing; fix requested by the owner).
    - The "Search entity status" button pointed to the old eCorp address, which now leads to a business login page.
    - It now opens the public search, which needs no login: `https://arizonabusinesscenter.azcc.gov/businesssearch`.
-   - The Commission's site is now called the "Arizona Business Center", so the card says "Standing on the Arizona Business Center" instead of "eCorp".
+   - The standing box's heading is now "Standing on Arizona Corporate Status" instead of "Standing on eCorp" (owner's wording, 2026-12-19). The Arizona Business Center is only one part of the Corporation Commission, so the heading doesn't name it.
    - Code only; no database change.
    - Also found while checking `https://arizonabusinesscenter.azcc.gov/businessinfo` for the owner: the site's business details are protected by reCAPTCHA (a "prove you're human" check). This confirms a live automatic lookup isn't possible without getting around that check, which we won't do. Recording the standing by hand stays the right approach.
    - The tool's own website link in the database is still `https://ecorp.azcc.gov/`. It forwards to the Arizona Business Center home page, so it works. An admin can change it with the tool's Edit button; no migration is needed.
