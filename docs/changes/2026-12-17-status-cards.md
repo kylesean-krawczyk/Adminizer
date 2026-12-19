@@ -146,9 +146,9 @@ This follows the audit recommendation: **one source of truth**, the existing **"
 2026-12-19, dev database (`qjmlvvniouypfdlidpgr`):
 - The owner ran the migration and its verification block.
 - Verification 4, storage rules: 3 rows (read, upload, delete), as expected.
-- Verification 4, `tool_resources` rules: to confirm (expect 4).
+- Verification 4, `tool_resources` rules: 4 rows (select, insert, delete, super admin), as expected. Confirmed by the owner.
 - Owner decision: the PCI and Arizona compliance items stay visible to everyone with Legal & Compliance access (not admin-only), so everyone sees the same card status.
-- Hand tests: in progress.
+- Hand tests: all 8 checks under "How to check by hand" passed (owner, 2026-12-19). This includes checks 1–8 after the search-link and heading fixes (Deviation 1).
 
 ## How to check by hand
 1. **PCI card changes with the dates.** Open Legal & Compliance as an admin.
