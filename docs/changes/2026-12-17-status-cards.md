@@ -5,7 +5,7 @@
 | Status | In progress |
 | Risk | Medium: one new table, a new private file area and two new columns on an existing table. All additions; nothing is removed from the database. |
 | Branch | chg-0007-status-cards |
-| Pull request(s) | |
+| Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/53 |
 | Opened | 2026-12-17 |
 
 ## Plain English
