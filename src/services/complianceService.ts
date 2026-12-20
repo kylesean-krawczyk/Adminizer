@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase'
 import type {
   ComplianceDocument,
+  ExternalStatus,
   ComplianceItemInput,
   ComplianceItemWithStatus
 } from '../types/compliance'
@@ -20,6 +21,15 @@ export const SIGNED_URL_SECONDS = 300
 // Table missing (migration not applied yet): Postgres 42P01 / PostgREST PGRST205.
 const isMissingTableError = (error: { code?: string } | null) =>
   !!error && (error.code === '42P01' || error.code === 'PGRST205')
+
+/**
+ * Fired on window after an item is created or changed in the app, so other
+ * parts of the page (Phase 5 status cards) can reload without a refresh.
+ */
+export const COMPLIANCE_ITEMS_CHANGED_EVENT = 'compliance-items-changed'
+const announceItemsChanged = () => {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(COMPLIANCE_ITEMS_CHANGED_EVENT))
+}
 
 const emptyToNull = (value: string | null | undefined) => {
   const trimmed = (value ?? '').trim()
@@ -66,6 +76,7 @@ export async function createComplianceItem(params: {
     updated_by: params.actorId
   })
   if (error) throw friendlyError(error)
+  announceItemsChanged()
 }
 
 export async function updateComplianceItem(params: {
@@ -81,6 +92,49 @@ export async function updateComplianceItem(params: {
 
   if (error) throw friendlyError(error)
   if (!data || data.length === 0) throw new Error('You can only edit items you own (or any item as an admin).')
+  announceItemsChanged()
+}
+
+/** Items linked to one registry tool (Phase 5 status cards), soonest due first. RLS applies. */
+export async function fetchItemsLinkedToTool(toolId: string): Promise<ComplianceItemWithStatus[]> {
+  const { data, error } = await supabase
+    .from('compliance_items_with_status')
+    .select('*')
+    .eq('linked_tool_id', toolId)
+    .order('due_date', { ascending: true, nullsFirst: false })
+    .order('title')
+
+  if (error) {
+    if (isMissingTableError(error)) return []
+    throw error
+  }
+  return (data || []) as ComplianceItemWithStatus[]
+}
+
+/**
+ * Records a status checked by hand on an outside site (e.g. standing on
+ * Arizona eCorp) and the date it was checked. Admins and the item's owners
+ * may do this, as for any other item detail (RLS).
+ */
+export async function updateExternalStatus(params: {
+  itemId: string
+  actorId: string
+  status: ExternalStatus
+  checkedOn: string
+}): Promise<void> {
+  const { data, error } = await supabase
+    .from('compliance_items')
+    .update({
+      external_status: params.status,
+      external_status_checked_on: params.checkedOn,
+      updated_by: params.actorId
+    })
+    .eq('id', params.itemId)
+    .select('id')
+
+  if (error) throw friendlyError(error)
+  if (!data || data.length === 0) throw new Error('Only admins and this item’s owner or backup owner can record the status.')
+  announceItemsChanged()
 }
 
 /** Every uploaded version of an item's document, newest first. */

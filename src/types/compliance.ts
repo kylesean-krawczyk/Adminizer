@@ -26,6 +26,19 @@ export const COMPLIANCE_STATUS_LABELS: Record<ComplianceStatus, string> = {
   no_expiration: 'No expiration'
 }
 
+/** Phase 5: standing checked by hand on an outside site. Must match compliance_items_external_status_value. */
+export type ExternalStatus = 'active' | 'inactive' | 'not_in_good_standing' | 'unknown'
+
+export const EXTERNAL_STATUSES: Array<{ value: ExternalStatus; label: string }> = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+  { value: 'not_in_good_standing', label: 'Not in good standing' },
+  { value: 'unknown', label: 'Unknown' }
+]
+
+export const externalStatusLabel = (value: ExternalStatus | null): string =>
+  EXTERNAL_STATUSES.find(s => s.value === value)?.label || 'Not checked yet'
+
 /** Database fields of compliance_items. */
 export interface ComplianceItem {
   id: string
@@ -43,6 +56,10 @@ export interface ComplianceItem {
   backup_owner_user_id: string | null
   admin_only: boolean
   notes: string | null
+  /** Phase 5: status checked by hand on an outside site (e.g. standing on Arizona eCorp). */
+  external_status: ExternalStatus | null
+  /** Date external_status was last checked. */
+  external_status_checked_on: string | null
   created_at: string
   updated_at: string
 }
