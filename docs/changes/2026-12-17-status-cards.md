@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | In progress |
+| Status | Done |
 | Risk | Medium: one new table, a new private file area and two new columns on an existing table. All additions; nothing is removed from the database. |
-| Branch | chg-0007-status-cards |
-| Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/53 |
+| Branch | chg-0007-status-cards (work), chg-0007-close (this close-out) |
+| Pull request(s) | Work into `main`: https://github.com/kylesean-krawczyk/Adminizer/pull/53 · Release into `production-redemption`: https://github.com/kylesean-krawczyk/Adminizer/pull/55 · Wrong-direction release, no files changed (see Deviation 2): https://github.com/kylesean-krawczyk/Adminizer/pull/54 |
 | Opened | 2026-12-17 |
 
 ## Plain English
@@ -32,11 +32,11 @@ This follows the audit recommendation: **one source of truth**, the existing **"
 - **The card reads from the compliance item and saves through it.** The card always shows:
   - **Annual report status:** Current / Due Soon / Overdue, worked out from the item's due date, as everywhere else. The old widget's own 30-day rule goes away.
   - **Annual report due date.** This is the compliance item's date, so the Phase 4 reminders already cover it.
-  - **Standing on eCorp:** for example "Active" or "Not in good standing", plus the **date it was last checked**. Someone looks it up on the Commission's site and records it on the card.
+  - **Standing on Arizona Corporate Status:** Active / Inactive / Not in good standing / Unknown, plus the **date it was last checked**. Someone looks it up on the Commission's public business search and records it on the card.
   - **The organization's real name**, instead of the fixed "Redemption Church Flagstaff".
-  - **Buttons to open eCorp and its entity search.**
+  - **A button to open the Commission's website**, and a **"Search entity status"** button that opens the public business search (`https://arizonabusinesscenter.azcc.gov/businesssearch`, no login needed).
 - **Who can update it:** admins, plus the item's owner and backup owner. These are the same people who can already edit the item.
-- **No live lookup from the Commission's site (eCorp).** eCorp has no public data feed. Reading its pages automatically would break whenever the site changes, and the site's terms may not allow it. If a live lookup is wanted later, it would be its own change: checked once a day on the server, with "Status unavailable, last checked [date]" when it fails.
+- **No live lookup from the Commission's site.** It has no public data feed, and its business details are protected by reCAPTCHA (a "prove you're human" check), so an automatic lookup would mean getting around that check. We won't do that.
 - **"Arizona Corporation Commission" moves into the tool list** as a status card, like E-Verify did in Phase 2. The old hard-coded link card, which spelled it "Corporate", is removed.
 
 ## Why
@@ -106,7 +106,9 @@ This follows the audit recommendation: **one source of truth**, the existing **"
   - "Annual Arizona report" gets linked to that tool.
 
   No existing data is changed or removed.
-- **Backup confirmed:** dev: the owner ran the snapshot and saved its output on 2026-12-19, before the migration. Production: to fill in.
+- **Backup confirmed:**
+  - dev: the owner ran the snapshot and saved its output on 2026-12-19, before the migration;
+  - production: the owner ran the snapshot on 2026-12-21, before the migration.
 - **Migration file(s):** `20261217120000_status_cards.sql`. Run order:
   1. its snapshot;
   2. the migration;
@@ -127,6 +129,11 @@ This follows the audit recommendation: **one source of truth**, the existing **"
    - Code only; no database change.
    - Also found while checking `https://arizonabusinesscenter.azcc.gov/businessinfo` for the owner: the site's business details are protected by reCAPTCHA (a "prove you're human" check). This confirms a live automatic lookup isn't possible without getting around that check, which we won't do. Recording the standing by hand stays the right approach.
    - The tool's own website link in the database is still `https://ecorp.azcc.gov/`. It forwards to the Arizona Business Center home page, so it works. An admin can change it with the tool's Edit button; no migration is needed.
+2. **2026-12-21: the first release pull request went the wrong way.**
+   - Pull request #54 merged `production-redemption` **into** `main` instead of the other way round, so the live site didn't change.
+   - It changed no files: it carried only the merge records of earlier releases, which `main` already had.
+   - Fixed by pull request #55, which merged `main` into `production-redemption`. Both were merged by the owner.
+   - **Lesson:** in a release pull request, "base" is `production-redemption` and "compare" is `main`.
 
 ## Tests and checks
 2026-12-17, on branch `chg-0007-status-cards`, before the migration was run anywhere:
@@ -150,6 +157,21 @@ This follows the audit recommendation: **one source of truth**, the existing **"
 - Owner decision: the PCI and Arizona compliance items stay visible to everyone with Legal & Compliance access (not admin-only), so everyone sees the same card status.
 - Hand tests: all 8 checks under "How to check by hand" passed (owner, 2026-12-19). This includes checks 1–8 after the search-link and heading fixes (Deviation 1).
 
+2026-12-20: pull request #53 was merged into `main` (dev site).
+
+2026-12-21, production database (`abgtunvbbtlhsjphsvqq`) and release:
+- The owner ran the snapshot, the migration and the verification block. All verification results were as expected.
+- Released to the live site by pull request #55 (`main` into `production-redemption`), merged by the owner.
+- Final checks, on branch `chg-0007-close` (the same code as `main` and `production-redemption`):
+  - `npx tsc --noEmit -p .`: passed (exit 0).
+  - `npm run typecheck:functions`: passed (exit 0).
+  - `npm run test:reminders`: 17 of 17 passed.
+  - `npm run test:invitations`: 20 of 20 passed.
+  - `npm run test:status-cards`: 7 of 7 passed.
+  - `npm run lint`: 0 errors, 381 warnings.
+  - `npm run build:development`: built.
+- Live site check by the owner: done, all checks passed (owner, 2026-12-21).
+
 ## How to check by hand
 1. **PCI card changes with the dates.** Open Legal & Compliance as an admin.
    - Set "PCI quarterly scan" due 200 days out and "PCI annual attestation" 300 days out → the PCI card shows **Current**.
@@ -161,7 +183,9 @@ This follows the audit recommendation: **one source of truth**, the existing **"
    - Add a web link → it opens.
    - As a non-admin with Legal access, you can open both but see no Add or Remove buttons.
 4. **Arizona card.**
-   - It shows your organization's real name, the annual report status and due date from the "Annual Arizona report" item, and the eCorp buttons.
+   - It shows your organization's real name, the annual report status and due date from the "Annual Arizona report" item, and the website and "Search entity status" buttons.
+   - "Search entity status" opens the public business search, with no login page.
+   - The standing box is headed "Standing on Arizona Corporate Status".
    - Change the item's due date → the card changes.
    - Record "Active", checked today → you see it with today's date.
    - Reload on another computer → it's still there.
@@ -173,8 +197,10 @@ This follows the audit recommendation: **one source of truth**, the existing **"
 8. **No linked items.** Temporarily unlink both PCI items (edit each one → Linked tool: none) → the PCI card says "No linked items". It does not say Current. Link them again afterwards.
 
 ## Undo steps
-1. Revert the pull request on `main` (and on `production-redemption` if it was released).
-2. Run the rollback script in the Supabase SQL editor: dev first, then production.
+1. Revert pull request #55 on `production-redemption` (the live site) and #53 on `main` (the dev site). #54 changed no files and needs no undo.
+2. In Supabase Storage, empty the `tool-resources` bucket (download anything you want to keep first).
+3. Run `supabase/rollbacks/20261217120000_status_cards.rollback.sql` in the Supabase SQL editor, then its check query at the end: dev first, then production.
+4. Recorded standings on the Arizona card are lost. The compliance items, their dates, owners and documents stay.
 
 ## Decisions for the owner (answered 2026-12-17)
 1. **Change number:** Phase 5 is CHG-0007; the Dashboard crash fix becomes CHG-0008. Approved.
@@ -183,4 +209,4 @@ This follows the audit recommendation: **one source of truth**, the existing **"
 
 ## Approvals
 - Plan approved by owner: 2026-12-17
-- Merge approved by owner:
+- Merge approved by owner: 2026-12-21 (the owner wrote: "The live site has been checked, the /close-change command implies all checks were made.")
