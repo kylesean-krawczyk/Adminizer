@@ -4,7 +4,6 @@ import { useDocuments } from '../../hooks'
 import { useUserManagement } from '../../hooks'
 import OAuthIntegrationCard from './OAuthIntegrationCard'
 import IntegrationEditModal from './IntegrationEditModal'
-import CorporateStatusWidget from './CorporateStatusWidget'
 import DocumentActionsWidget from './DocumentActionsWidget'
 import RegistryToolsSection from '../ToolRegistry/RegistryToolsSection'
 import ComplianceSection from '../Compliance/ComplianceSection'
@@ -148,16 +147,9 @@ const OperationsPage = () => {
           url: 'https://www.docusign.com',
           category: 'E-Signature'
         },
-        // E-Verify moved to the tool registry (migration 20261203120000) and
-        // is shown by RegistryToolsSection below.
-        {
-          name: 'Arizona Corporate Commission',
-          description: 'State corporate filing and compliance portal',
-          url: 'https://ecorp.azcc.gov/',
-          category: 'Corporate Compliance',
-          supportsOAuth: false,
-          note: 'Official state portal for corporate filings, annual reports, and entity searches'
-        }
+        // E-Verify (migration 20261203120000) and the Arizona Corporation
+        // Commission status card (migration 20261217120000) live in the tool
+        // registry and are shown by RegistryToolsSection below.
       ]
     },
     'branding': {
@@ -411,11 +403,6 @@ const OperationsPage = () => {
           </button>
         )}
       </div>
-
-      {/* Corporate Status Widget for Legal Category */}
-      {category === 'legal' && (
-        <CorporateStatusWidget />
-      )}
 
       {/* Compliance items for this Operations Center area (Phase 3) */}
       <ComplianceSection departmentId={category || null} />
