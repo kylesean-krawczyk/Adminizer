@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Done (released 2026-12-21; awaiting owner's final approval) |
+| Status | Done |
 | Risk | Medium: one new table, a new private file area and two new columns on an existing table. All additions; nothing is removed from the database. |
 | Branch | chg-0007-status-cards (work), chg-0007-close (this close-out) |
 | Pull request(s) | Work into `main`: https://github.com/kylesean-krawczyk/Adminizer/pull/53 · Release into `production-redemption`: https://github.com/kylesean-krawczyk/Adminizer/pull/55 · Wrong-direction release, no files changed (see Deviation 2): https://github.com/kylesean-krawczyk/Adminizer/pull/54 |
@@ -170,7 +170,7 @@ This follows the audit recommendation: **one source of truth**, the existing **"
   - `npm run test:status-cards`: 7 of 7 passed.
   - `npm run lint`: 0 errors, 381 warnings.
   - `npm run build:development`: built.
-- Live site check by the owner: to confirm.
+- Live site check by the owner: done, all checks passed (owner, 2026-12-21).
 
 ## How to check by hand
 1. **PCI card changes with the dates.** Open Legal & Compliance as an admin.
@@ -209,4 +209,4 @@ This follows the audit recommendation: **one source of truth**, the existing **"
 
 ## Approvals
 - Plan approved by owner: 2026-12-17
-- Merge approved by owner:
+- Merge approved by owner: 2026-12-21 (the owner wrote: "The live site has been checked, the /close-change command implies all checks were made.")
