@@ -13,16 +13,21 @@
   4. Triggers (all AFTER, so they only record what really happened):
      - compliance_documents: uploaded (first version) / replaced (a new
        version) / deleted
-     - documents (Document Center): uploaded / replaced (file, name or size
-       changed) / deleted
+     - documents (Document Center): uploaded / replaced / deleted. The app
+       sets documents.file_replaced_at (new column) when it saves new content
+       over a file; that is what "replaced" is recorded from.
      - tool_resources: added / removed
      - compliance_items: created / deleted / owners changed / admin-only
        changed / dates changed (expiration, next due, "does not expire")
      - tool_registry: added / removed / owner changed
      - user_department_access: granted / removed
-     - user_profiles: role changed / deactivated / reactivated
+     - user_profiles: role changed / deactivated / reactivated / removed
      The actor is the signed-in user (auth.uid()); actions by the server job,
      a migration or the SQL editor are recorded with no actor ("System").
+
+  5. user_is_admin(): the "is this person an admin" rule, added to the
+     repository exactly as it already is on dev and production (checked
+     2026-12-23). It was created by hand and was not in any migration.
 
   No existing row changes. Nothing is back-filled: the log starts now.
   Safe to re-run. Snapshot: supabase/rollbacks/20261222120000_audit_log.snapshot.sql
@@ -30,6 +35,22 @@
 */
 
 BEGIN;
+
+-- Unchanged copy of the live definition, so the repository has it.
+CREATE OR REPLACE FUNCTION public.user_is_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  SELECT role IN ('admin', 'master_admin') AND is_active = true
+  FROM user_profiles
+  WHERE id = auth.uid();
+$$;
+
+ALTER TABLE public.documents ADD COLUMN IF NOT EXISTS file_replaced_at timestamptz;
+COMMENT ON COLUMN public.documents.file_replaced_at IS
+  'When the app last saved new content over the stored file. Setting it writes a document.replaced line to audit_log.';
 
 -- ---------------------------------------------------------------------------
 -- 1. Table
@@ -179,7 +200,8 @@ BEGIN
     PERFORM public.write_audit_log(NEW.organization_id, 'document.uploaded', 'document', NEW.id, NEW.name,
       jsonb_build_object('category', NEW.category, 'size', NEW.size));
   ELSIF TG_OP = 'UPDATE' THEN
-    IF NEW.file_path IS DISTINCT FROM OLD.file_path
+    IF NEW.file_replaced_at IS DISTINCT FROM OLD.file_replaced_at
+       OR NEW.file_path IS DISTINCT FROM OLD.file_path
        OR NEW.name IS DISTINCT FROM OLD.name
        OR NEW.size IS DISTINCT FROM OLD.size THEN
       PERFORM public.write_audit_log(NEW.organization_id, 'document.replaced', 'document', NEW.id, NEW.name,
@@ -321,9 +343,17 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  v_org uuid := COALESCE(OLD.organization_id, NEW.organization_id);
-  v_label text := COALESCE(NULLIF(btrim(NEW.full_name), ''), NEW.email);
+  v_org uuid;
+  v_label text;
 BEGIN
+  IF TG_OP = 'DELETE' THEN
+    PERFORM public.write_audit_log(OLD.organization_id, 'user.removed', 'user', OLD.id,
+      COALESCE(NULLIF(btrim(OLD.full_name), ''), OLD.email), '{}'::jsonb);
+    RETURN NULL;
+  END IF;
+
+  v_org := COALESCE(OLD.organization_id, NEW.organization_id);
+  v_label := COALESCE(NULLIF(btrim(NEW.full_name), ''), NEW.email);
   IF NEW.role IS DISTINCT FROM OLD.role THEN
     PERFORM public.write_audit_log(v_org, 'user.role_changed', 'user', NEW.id, v_label,
       jsonb_build_object('old_role', OLD.role, 'new_role', NEW.role));
@@ -385,7 +415,7 @@ CREATE TRIGGER audit_user_department_access
 
 DROP TRIGGER IF EXISTS audit_user_profiles ON public.user_profiles;
 CREATE TRIGGER audit_user_profiles
-  AFTER UPDATE OF role, is_active ON public.user_profiles
+  AFTER UPDATE OF role, is_active OR DELETE ON public.user_profiles
   FOR EACH ROW EXECUTE FUNCTION public.audit_user_profiles();
 
 COMMIT;

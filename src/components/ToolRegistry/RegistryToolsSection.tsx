@@ -49,7 +49,7 @@ const RegistryToolsSection = ({ departmentId, color = 'gray' }: RegistryToolsSec
 
   if (!departmentId) return null
   // Non-admins with nothing to see get no empty section.
-  if (!isAdmin && !loading && tools.length === 0) return null
+  if (!isAdmin && !loading && !error && tools.length === 0) return null
 
   const handleSave = async (input: RegistryToolInput) => {
     if (!userProfile || !organization) throw new Error('Your profile is still loading. Try again.')
@@ -63,7 +63,7 @@ const RegistryToolsSection = ({ departmentId, color = 'gray' }: RegistryToolsSec
 
   return (
     <div className="bg-white rounded-lg shadow p-6">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h2 className="text-xl font-semibold text-gray-900 flex items-center">
             <Wrench className="h-5 w-5 mr-2 text-gray-500" />

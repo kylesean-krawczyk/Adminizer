@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Upload, X, FileText, Calendar, Tag } from 'lucide-react'
 import { useDocuments } from '../hooks'
 import { useNavigate } from 'react-router-dom'
+import { DOCUMENT_ACCEPT_ATTRIBUTE, validateDocumentFile } from '../utils/documentFiles'
 
 const DocumentUpload = () => {
   const [dragActive, setDragActive] = useState(false)
@@ -13,6 +14,14 @@ const DocumentUpload = () => {
     tags: '',
     description: ''
   })
+
+  const [fileProblems, setFileProblems] = useState<string[]>([])
+
+  /** Adds the files that are allowed and says why the others are not. */
+  const addFiles = (newFiles: File[]) => {
+    setFileProblems(newFiles.map(validateDocumentFile).filter((p): p is string => p !== null))
+    setFiles(prev => [...prev, ...newFiles.filter(file => validateDocumentFile(file) === null)])
+  }
 
   const { uploadDocument } = useDocuments()
   const navigate = useNavigate()
@@ -51,15 +60,14 @@ const DocumentUpload = () => {
     setDragActive(false)
     
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      const newFiles = Array.from(e.dataTransfer.files)
-      setFiles(prev => [...prev, ...newFiles])
+      addFiles(Array.from(e.dataTransfer.files))
     }
   }
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      const newFiles = Array.from(e.target.files)
-      setFiles(prev => [...prev, ...newFiles])
+      addFiles(Array.from(e.target.files))
+      e.target.value = '' // so the same file can be chosen again
     }
   }
 
@@ -156,17 +164,23 @@ const DocumentUpload = () => {
               Drop files here or click to browse
             </p>
             <p className="text-sm text-gray-600 mb-4">
-              Supports PDF, DOC, DOCX, XLS, XLSX, and image files up to 10MB
+              PDF, image (PNG, JPG, GIF), Word, Excel, CSV and text files, up to 25 MB each
             </p>
             <input
               type="file"
               multiple
               onChange={handleFileSelect}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif"
+              accept={DOCUMENT_ACCEPT_ATTRIBUTE}
               disabled={uploading}
             />
           </div>
+
+          {fileProblems.length > 0 && (
+            <ul role="alert" className="mt-4 space-y-1 text-sm text-red-600">
+              {fileProblems.map((problem, index) => <li key={index}>{problem}</li>)}
+            </ul>
+          )}
 
           {files.length > 0 && (
             <div className="mt-6">

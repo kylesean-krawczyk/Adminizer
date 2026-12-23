@@ -8,7 +8,8 @@
   and download the result.
 
   If 20261222130000_document_center_hardening.sql was applied, roll it back
-  first. No other table or row is touched.
+  first. The new column documents.file_replaced_at is removed too. No other
+  table or row is touched.
 */
 
 BEGIN;
@@ -32,6 +33,8 @@ DROP FUNCTION IF EXISTS public.write_audit_log(uuid, text, text, uuid, text, jso
 DROP FUNCTION IF EXISTS public.audit_person_label(uuid);
 
 DROP TABLE IF EXISTS public.audit_log;
+ALTER TABLE public.documents DROP COLUMN IF EXISTS file_replaced_at;
+-- user_is_admin() stays: the migration did not change it, and many rules use it.
 
 COMMIT;
 

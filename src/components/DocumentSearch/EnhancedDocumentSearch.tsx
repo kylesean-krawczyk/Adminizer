@@ -1,3 +1,4 @@
+import { parseISO } from 'date-fns'
 import { useState } from 'react';
 import { Search, Filter, X, Sparkles, TrendingUp, Clock } from 'lucide-react';
 import { DocumentSearchService, type SearchFilters } from '../../services/documentSearchService';
@@ -421,7 +422,7 @@ export const EnhancedDocumentSearch = ({
                       )}
                       <span className="text-gray-500">{formatFileSize(doc.size)}</span>
                       <span className="text-gray-500">
-                        {new Date(doc.upload_date).toLocaleDateString()}
+                        {parseISO(doc.upload_date).toLocaleDateString()}
                       </span>
                       {doc.relevance_score !== undefined && doc.relevance_score > 0 && (
                         <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded">

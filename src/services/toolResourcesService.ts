@@ -119,8 +119,11 @@ export async function removeToolResource(resource: ToolResource): Promise<void> 
   if (!data || data.length === 0) throw new Error('Only admins can remove resources.')
 
   if (resource.file_path) {
-    const { error: storageError } = await supabase.storage.from(TOOL_RESOURCES_BUCKET).remove([resource.file_path])
-    if (storageError) console.error('[toolResourcesService] Record removed but file was not:', storageError.message)
+    const { data: removed, error: storageError } = await supabase.storage.from(TOOL_RESOURCES_BUCKET).remove([resource.file_path])
+    // Storage reports a file it did not delete as an empty list, not as an error.
+    if (storageError || !removed || removed.length === 0) {
+      console.error('[toolResourcesService] Record removed but file was not:', storageError?.message ?? 'not found or not allowed')
+    }
   }
 }
 

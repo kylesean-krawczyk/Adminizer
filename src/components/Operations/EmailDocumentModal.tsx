@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { X, Mail, Send, Paperclip, User, FileText } from 'lucide-react'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 
 interface EmailDocumentModalProps {
   isOpen: boolean
@@ -53,7 +53,7 @@ Document: ${doc.name}
 Category: ${doc.category}
 ${doc.description ? `Description: ${doc.description}` : ''}
 Upload Date: ${format(new Date(doc.created_at), 'MMMM dd, yyyy')}
-${doc.expiry_date ? `Expires: ${format(new Date(doc.expiry_date), 'MMMM dd, yyyy')}` : ''}
+${doc.expiry_date ? `Expires: ${format(parseISO(doc.expiry_date), 'MMMM dd, yyyy')}` : ''}
 
 ${emailData.includeLinks ? 'You can view this document using the link provided above.' : 'The document is attached to this email.'}
 

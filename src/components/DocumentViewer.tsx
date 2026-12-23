@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react'
 import { X, Download, ExternalLink } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
+/** Signed links expire after this many seconds, as for compliance documents. */
+const SIGNED_URL_SECONDS = 300
+
 interface DocumentViewerProps {
   isOpen: boolean
   onClose: () => void
@@ -41,22 +44,14 @@ const DocumentViewer: React.FC<DocumentViewerProps> = ({
         // Try to get a signed URL first
         const { data, error } = await supabase.storage
           .from('documents')
-          .createSignedUrl(document.file_path, 3600) // 1 hour expiry
+          .createSignedUrl(document.file_path, SIGNED_URL_SECONDS)
 
-        if (error) {
-          console.error('Error creating signed URL:', error)
-          // Fallback to public URL
-          const { data: publicData } = supabase.storage
-            .from('documents')
-            .getPublicUrl(document.file_path)
-          
-          setFileUrl(publicData.publicUrl)
-        } else {
-          setFileUrl(data.signedUrl)
-        }
+        if (error) throw error
+        setFileUrl(data.signedUrl)
       } catch (err) {
         console.error('Error getting file URL:', err)
-        setError('Failed to load document')
+        setFileUrl(null)
+        setError('You do not have access to this file, or it no longer exists.')
       } finally {
         setLoading(false)
       }

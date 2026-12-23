@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Edit3, Save, X, Phone, Mail, User, Building, ExternalLink, Settings, Link2, CheckCircle, AlertTriangle } from 'lucide-react'
+import { Edit3, Save, X, Phone, Mail, User, Building, ExternalLink, Settings, Link2, CheckCircle } from 'lucide-react'
 import { useUserManagement } from '../../hooks'
 import { useOAuth } from '../../hooks'
 import { oauthManager } from '../../lib/oauth'
@@ -75,7 +75,7 @@ const OAuthIntegrationCard: React.FC<OAuthIntegrationCardProps> = ({
     if (supportsOAuth) {
       launchService(providerId, integration.url)
     } else {
-      window.open(integration.url, '_blank')
+      window.open(integration.url, '_blank', 'noopener,noreferrer')
     }
   }
 
@@ -116,8 +116,8 @@ const OAuthIntegrationCard: React.FC<OAuthIntegrationCardProps> = ({
               </span>
             ) : (
               <span className="inline-flex items-center px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-600">
-                <AlertTriangle className="h-3 w-3 mr-1" />
-                Manual Access
+                <ExternalLink className="h-3 w-3 mr-1" />
+                Website link
               </span>
             )}
             {isMasterAdmin && onEditIntegration && (

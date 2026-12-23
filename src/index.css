@@ -60,6 +60,12 @@ body {
   min-height: 100vh;
 }
 
+/* Without this the app grows as wide as its widest table, off a phone's screen. */
+#root {
+  width: 100%;
+  min-width: 0;
+}
+
 h1 {
   font-size: 3.2em;
   line-height: 1.1;

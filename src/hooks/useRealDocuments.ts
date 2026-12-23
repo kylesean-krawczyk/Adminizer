@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase, type Document } from '../lib/supabase'
 import { useUserManagement } from '../hooks'
+import { documentContentType, documentFilePath, isLegacyDocumentPath, validateDocumentFile } from '../utils/documentFiles'
 
 export const useDocuments = () => {
   const { userProfile } = useUserManagement()
@@ -33,13 +34,14 @@ export const useDocuments = () => {
   }) => {
     try {
       // Upload file to Supabase Storage
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
-      const filePath = `documents/${fileName}`
+      const problem = validateDocumentFile(file)
+      if (problem) throw new Error(problem)
+      if (!userProfile?.organization_id) throw new Error('Your profile is still loading. Try again.')
+      const filePath = documentFilePath(userProfile.organization_id, userProfile.id, file.name, crypto.randomUUID())
 
       const { error: uploadError } = await supabase.storage
         .from('documents')
-        .upload(filePath, file)
+        .upload(filePath, file, { upsert: false, contentType: documentContentType(file.name)! })
 
       if (uploadError) throw uploadError
 
@@ -55,12 +57,16 @@ export const useDocuments = () => {
           file_path: filePath,
           tags: metadata.tags,
           description: metadata.description || null,
-          organization_id: userProfile?.organization_id || null
+          organization_id: userProfile.organization_id
         })
         .select()
         .single()
 
-      if (insertError) throw insertError
+      if (insertError) {
+        // Remove the file again so no unlisted file is left behind.
+        await supabase.storage.from('documents').remove([filePath])
+        throw insertError
+      }
 
       setDocuments(prev => [data, ...prev])
       return data
@@ -92,27 +98,31 @@ export const useDocuments = () => {
     }
   }
 
+  const removeFile = async (filePath: string) => {
+    const { error } = await supabase.storage.from('documents').remove([filePath])
+    if (error) throw new Error(`The file could not be deleted: ${error.message}`)
+    // An empty result is fine here: the file may already be gone (a "broken" entry).
+  }
+
+  /** Only the uploader and admins may delete; the database enforces it. */
   const deleteDocument = async (id: string, filePath: string) => {
-    try {
-      // Delete file from storage
-      const { error: storageError } = await supabase.storage
-        .from('documents')
-        .remove([filePath])
+    // Files from before CHG-0009 can only be deleted while their list entry
+    // exists, so for those the file goes first.
+    const legacy = isLegacyDocumentPath(filePath)
+    if (legacy) await removeFile(filePath)
 
-      if (storageError) throw storageError
+    const { data, error: deleteError } = await supabase
+      .from('documents')
+      .delete()
+      .eq('id', id)
+      .select('id')
 
-      // Delete document record
-      const { error: deleteError } = await supabase
-        .from('documents')
-        .delete()
-        .eq('id', id)
+    if (deleteError) throw new Error(deleteError.message)
+    // Row level security skips rows you may not delete instead of raising an error.
+    if (!data || data.length === 0) throw new Error('Only the person who uploaded this document or an admin can delete it.')
 
-      if (deleteError) throw deleteError
-
-      setDocuments(prev => prev.filter(doc => doc.id !== id))
-    } catch (err) {
-      throw err instanceof Error ? err : new Error('Delete failed')
-    }
+    setDocuments(prev => prev.filter(doc => doc.id !== id))
+    if (!legacy) await removeFile(filePath)
   }
 
   const downloadDocument = async (filePath: string, fileName: string) => {

@@ -18,7 +18,8 @@ import {
   AlertTriangle,
   Heart,
   Palette,
-  Wrench
+  Wrench,
+  ScrollText
 } from 'lucide-react'
 import { VerticalConfig } from '../types'
 
@@ -279,6 +280,7 @@ export const churchConfig: VerticalConfig = {
       { id: 'users', name: 'Users', icon: Users, route: '/users', requiredRole: 'admin' },
       { id: 'oauth', name: 'OAuth', icon: Shield, route: '/oauth', requiredRole: 'admin' },
       { id: 'tool-registry', name: 'Tool Registry', icon: Wrench, route: '/settings/tool-registry', requiredRole: 'admin' },
+      { id: 'audit-log', name: 'Audit Log', icon: ScrollText, route: '/settings/audit-log', requiredRole: 'admin' },
       { id: 'ui-customization', name: 'UI Customization', icon: Palette, route: '/settings/organization-customization', requiredRole: 'master_admin' }
     ]
   },

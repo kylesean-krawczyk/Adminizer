@@ -73,6 +73,13 @@ const DocumentEditor: React.FC<DocumentEditorProps> = ({
 
       if (error) throw error
 
+      // Update the list entry too: new size, and the audit log records the replacement.
+      const { error: entryError } = await supabase
+        .from('documents')
+        .update({ size: blob.size, file_replaced_at: new Date().toISOString() })
+        .eq('id', currentDocument.id)
+      if (entryError) throw entryError
+
       onSave(content)
       onClose()
     } catch (err) {

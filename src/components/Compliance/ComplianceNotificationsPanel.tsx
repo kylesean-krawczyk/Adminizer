@@ -32,12 +32,21 @@ const ComplianceNotificationsPanel = ({
   recipientOptions: Array<{ id: string; label: string }>
 }) => {
   const [log, setLog] = useState<NotificationLogEntry[]>([])
+  const [logFailed, setLogFailed] = useState(false)
   const [recipientId, setRecipientId] = useState(item.owner_user_id || '')
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null)
 
   const loadLog = useCallback(() => {
-    fetchItemNotificationLog(item.id).then(setLog).catch(() => setLog([]))
+    fetchItemNotificationLog(item.id)
+      .then(entries => {
+        setLog(entries)
+        setLogFailed(false)
+      })
+      .catch(() => {
+        setLog([])
+        setLogFailed(true)
+      })
   }, [item.id])
 
   useEffect(() => {
@@ -81,7 +90,9 @@ const ComplianceNotificationsPanel = ({
       <p className="text-xs text-gray-500">Sends a real email marked [Test] and an in-app notification now, even in practice mode. It does not affect the scheduled reminders.</p>
       {message && <p className={`text-sm ${message.kind === 'error' ? 'text-red-600' : 'text-green-700'}`}>{message.text}</p>}
 
-      {log.length === 0 ? (
+      {logFailed ? (
+        <p role="alert" className="text-sm text-red-600">Could not load the list of reminders already sent.</p>
+      ) : log.length === 0 ? (
         <p className="text-sm text-gray-500">No reminders sent for this item yet.</p>
       ) : (
         <div className="overflow-x-auto border border-gray-200 rounded-lg">

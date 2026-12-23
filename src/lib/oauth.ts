@@ -142,6 +142,17 @@ export const oauthProviders: Record<string, OAuthProvider> = {
   }
 }
 
+/**
+ * Off since CHG-0009. The code below runs in the browser and would read each
+ * vendor's client secret and access tokens there, which the security rules
+ * forbid. Vendor connections need a server function first; do not just turn
+ * this on.
+ */
+export const OAUTH_CONNECTIONS_ENABLED: boolean = false
+const assertConnectionsEnabled = () => {
+  if (!OAUTH_CONNECTIONS_ENABLED) throw new Error('Connections to outside services are turned off.')
+}
+
 export class OAuthManager {
   private static instance: OAuthManager
   
@@ -154,6 +165,7 @@ export class OAuthManager {
 
   // Generate OAuth authorization URL
   generateAuthUrl(providerId: string, state?: string): string {
+    assertConnectionsEnabled()
     const provider = oauthProviders[providerId]
     if (!provider) {
       throw new Error(`Provider ${providerId} not found`)
@@ -174,6 +186,7 @@ export class OAuthManager {
 
   // Exchange authorization code for access token
   async exchangeCodeForToken(providerId: string, code: string): Promise<OAuthToken> {
+    assertConnectionsEnabled()
     const provider = oauthProviders[providerId]
     if (!provider) {
       throw new Error(`Provider ${providerId} not found`)
@@ -249,6 +262,7 @@ export class OAuthManager {
 
   // Refresh access token
   async refreshToken(connection: OAuthConnection): Promise<OAuthToken> {
+    assertConnectionsEnabled()
     const provider = oauthProviders[connection.provider_id]
     if (!provider || !connection.refresh_token) {
       throw new Error('Cannot refresh token')
@@ -341,6 +355,7 @@ export class OAuthManager {
 
   // Check if provider supports OAuth
   supportsOAuth(providerId: string): boolean {
+    if (!OAUTH_CONNECTIONS_ENABLED) return false
     const provider = oauthProviders[providerId]
     return provider?.supportsOAuth || false
   }

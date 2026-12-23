@@ -74,13 +74,13 @@ const Navigation = () => {
               </div>
               
               {/* Version Indicator */}
-              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+              <span className="hidden sm:inline text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
                 v2.1.0
               </span>
             </div>
           </div>
           
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             <NotificationCenter />
 
             {isAdmin && hasPendingRequests && (
@@ -164,7 +164,7 @@ const Navigation = () => {
                         <button
                           onClick={() => {
                             setShowNotificationDropdown(false)
-                            navigate('/user-management')
+                            navigate('/users')
                           }}
                           className="w-full px-3 py-2 text-sm text-center text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded transition-colors"
                         >
@@ -177,7 +177,8 @@ const Navigation = () => {
               </div>
             )}
 
-            <div className="flex items-center space-x-3 text-sm text-gray-600">
+            {/* Name and email need more room than a phone has */}
+            <div className="hidden md:flex items-center space-x-3 text-sm text-gray-600">
               <div className="flex items-center space-x-2">
                 <User size={16} />
                 <div className="text-right">
@@ -197,10 +198,11 @@ const Navigation = () => {
             </div>
             <button
               onClick={handleSignOut}
+              aria-label="Sign out"
               className="flex items-center space-x-2 px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
             >
               <LogOut size={16} />
-              <span>Sign out</span>
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>

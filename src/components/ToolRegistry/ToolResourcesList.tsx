@@ -110,7 +110,7 @@ const ToolResourcesList = ({ toolId, organizationId, actorId, canManage }: ToolR
   }
 
   // Non-admins with nothing to open see no empty section.
-  if (!canManage && !loading && resources.length === 0) return null
+  if (!canManage && !loading && !message && resources.length === 0) return null
 
   return (
     <div className="border-t border-gray-200 pt-3 mb-3 text-sm">
@@ -141,7 +141,7 @@ const ToolResourcesList = ({ toolId, organizationId, actorId, canManage }: ToolR
 
       {loading ? (
         <div className="h-6 bg-gray-100 rounded animate-pulse" />
-      ) : resources.length === 0 ? (
+      ) : resources.length === 0 && !message ? (
         <p className="text-xs text-gray-500">No resources yet.</p>
       ) : (
         <ul className="space-y-1">
