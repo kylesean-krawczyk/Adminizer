@@ -84,7 +84,7 @@ The Phase 6 instructions (2026-12-21): security review, audit log, screens pass,
    - The file in storage follows the same rule: only the uploader or an admin can delete it.
    - Viewing, uploading and replacing are unchanged (everyone in the organization).
 
-Deviations 3 to 7 came up during the work (2026-12-23). They are built and tested on the branch, but nothing has been merged or run on a real database. **Owner's OK: waiting.**
+Deviations 3 to 7 came up during the work (2026-12-23). They are built and tested on the branch, but nothing has been merged or run on a real database. **Approved by the owner on 2026-12-23.**
 
 3. **The audit log records a little more than planned:** compliance items created, item dates changed, tools added or removed, and people removed. `documents` gets a `file_replaced_at` column so that replacing a file with one of the same name and size is still recorded.
 4. **One file type already in use is not allowed for new uploads.** The plan said the allowed list would include any type already in the bucket. The one stored file on production is marked `application/octet-stream`, which means "unknown". Allowing that would let any kind of file in. The existing file is untouched and still opens.
@@ -153,4 +153,5 @@ On the dev site, after the dev migrations have run and the pull request is merge
 
 ## Approvals
 - Plan approved by owner: 2026-12-21
+- Deviations 3 to 7 approved by owner: 2026-12-23
 - Merge approved by owner:
