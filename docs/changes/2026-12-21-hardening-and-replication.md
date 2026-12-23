@@ -5,7 +5,7 @@
 | Status | Testing |
 | Risk | Medium: two database migrations, one of which tightens the Document Center's access rules |
 | Branch | chg-0009-hardening |
-| Pull request(s) | (to come) |
+| Pull request(s) | https://github.com/kylesean-krawczyk/Adminizer/pull/57 |
 | Opened | 2026-12-21 |
 
 ## Plain English
