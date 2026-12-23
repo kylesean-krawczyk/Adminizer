@@ -21,6 +21,8 @@ export type Document = {
   tags: string[]
   description: string | null
   organization_id: string | null
+  /** Who uploaded it (set by the database); empty for documents from before CHG-0009. */
+  uploaded_by?: string | null
   created_at: string
   updated_at: string
   is_donor_data_processed: boolean

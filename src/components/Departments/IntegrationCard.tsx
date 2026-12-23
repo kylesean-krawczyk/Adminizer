@@ -2,6 +2,7 @@ import React from 'react'
 import { ExternalLink, CheckCircle, XCircle, Plug } from 'lucide-react'
 import { DepartmentIntegration } from '../../types/departmentLandingPage'
 import { getIconComponent } from '../../utils/iconMapper'
+import { OAUTH_CONNECTIONS_ENABLED } from '../../lib/oauth'
 
 interface IntegrationCardProps {
   integration: DepartmentIntegration
@@ -49,7 +50,7 @@ export const IntegrationCard: React.FC<IntegrationCardProps> = ({
           )}
           <div>
             <h3 className="text-lg font-semibold text-gray-900">{integration.name}</h3>
-            {integration.oauth_enabled && (
+            {OAUTH_CONNECTIONS_ENABLED && integration.oauth_enabled && (
               <div className="flex items-center space-x-1 mt-1">
                 {isConnected ? (
                   <>
@@ -111,7 +112,7 @@ export const IntegrationCard: React.FC<IntegrationCardProps> = ({
 
       {/* Actions */}
       <div className="flex items-center space-x-2 pt-4 border-t border-gray-100">
-        {integration.oauth_enabled && !isConnected && (
+        {OAUTH_CONNECTIONS_ENABLED && integration.oauth_enabled && !isConnected && (
           <button
             onClick={() => onConnect?.(integration.id)}
             className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"

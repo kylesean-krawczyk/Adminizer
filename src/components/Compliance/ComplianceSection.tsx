@@ -98,7 +98,8 @@ const ComplianceSection = ({ departmentId }: ComplianceSectionProps) => {
   }), [items])
 
   if (!departmentId) return null
-  if (!isAdmin && !loading && items.length === 0) return null
+  // Non-admins with nothing to see get no empty section, but do see a loading error.
+  if (!isAdmin && !loading && !error && items.length === 0) return null
 
   const handleSave = async (input: ComplianceItemInput) => {
     if (!userProfile || !organization) throw new Error('Your profile is still loading. Try again.')
@@ -125,7 +126,7 @@ const ComplianceSection = ({ departmentId }: ComplianceSectionProps) => {
 
   return (
     <div className="bg-white rounded-lg shadow p-6">
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 className="text-xl font-semibold text-gray-900 flex items-center">
             <ShieldCheck className="h-5 w-5 mr-2 text-gray-500" />
@@ -134,7 +135,7 @@ const ComplianceSection = ({ departmentId }: ComplianceSectionProps) => {
           <p className="text-sm text-gray-600 mt-1">Documents, filings and standards with their due dates and owners</p>
         </div>
         {isAdmin && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <RunRemindersButton />
             <button onClick={() => setCreating(true)}
               className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">

@@ -41,6 +41,7 @@ const DEPARTMENT_SECTION_MAP: Record<string, SectionId> = {
   'users': 'admin',
   'oauth': 'admin',
   'tool-registry': 'admin',
+  'audit-log': 'admin',
   'ui-customization': 'admin'
 }
 
@@ -93,7 +94,8 @@ const DEPARTMENT_ORDER_MAP: Record<string, number> = {
   'users': 0,
   'oauth': 1,
   'tool-registry': 2,
-  'ui-customization': 3
+  'audit-log': 3,
+  'ui-customization': 4
 }
 
 /**

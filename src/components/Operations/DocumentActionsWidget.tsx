@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { FileText, Download, Mail, Eye, Search, Calendar, Tag } from 'lucide-react'
 import { useDocuments } from '../../hooks'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import DocumentViewer from '../DocumentViewer'
 import EmailDocumentModal from './EmailDocumentModal'
 
@@ -214,7 +214,7 @@ const DocumentActionsWidget: React.FC<DocumentActionsWidgetProps> = ({
                           {doc.expiry_date && (
                             <span className="flex items-center space-x-1 text-xs text-gray-500">
                               <Calendar className="h-3 w-3" />
-                              <span>Expires {format(new Date(doc.expiry_date), 'MMM dd, yyyy')}</span>
+                              <span>Expires {format(parseISO(doc.expiry_date), 'MMM dd, yyyy')}</span>
                             </span>
                           )}
                         </div>

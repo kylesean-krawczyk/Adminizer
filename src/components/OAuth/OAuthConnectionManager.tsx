@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link2, Unlink, Shield, CheckCircle, AlertCircle } from 'lucide-react'
 import { useOAuth } from '../../hooks'
-import { oauthProviders } from '../../lib/oauth'
+import { OAUTH_CONNECTIONS_ENABLED, oauthProviders } from '../../lib/oauth'
 import { format } from 'date-fns'
 
 const OAuthConnectionManager = () => {
@@ -23,6 +23,19 @@ const OAuthConnectionManager = () => {
         setDisconnecting(null)
       }
     }
+  }
+
+  if (!OAUTH_CONNECTIONS_ENABLED) {
+    return (
+      <div className="bg-white rounded-lg shadow p-6">
+        <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+          <Shield className="h-5 w-5 text-blue-600 mr-2" /> Connections to outside services
+        </h3>
+        <p className="text-sm text-gray-600 mt-2">
+          Adminizer doesn't sign in to outside services such as QuickBooks or Slack. Their cards open the vendor's own website instead.
+        </p>
+      </div>
+    )
   }
 
   if (loading) {

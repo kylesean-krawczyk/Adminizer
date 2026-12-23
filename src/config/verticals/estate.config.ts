@@ -12,7 +12,8 @@ import {
   GitBranch,
   FileText,
   FolderCheck,
-  Palette
+  Palette,
+  ScrollText
 } from 'lucide-react'
 import { VerticalConfig } from '../types'
 
@@ -222,6 +223,7 @@ export const estateConfig: VerticalConfig = {
     ],
     adminNav: [
       { id: 'beneficiaries', name: 'Beneficiaries', icon: Users, route: '/users', requiredRole: 'admin' },
+      { id: 'audit-log', name: 'Audit Log', icon: ScrollText, route: '/settings/audit-log', requiredRole: 'admin' },
       { id: 'ui-customization', name: 'UI Customization', icon: Palette, route: '/settings/organization-customization', requiredRole: 'master_admin' }
     ]
   },

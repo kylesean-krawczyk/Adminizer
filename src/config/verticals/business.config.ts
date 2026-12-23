@@ -16,7 +16,8 @@ import {
   GitBranch,
   Clock,
   FolderOpen,
-  Palette
+  Palette,
+  ScrollText
 } from 'lucide-react'
 import { VerticalConfig } from '../types'
 
@@ -277,6 +278,7 @@ export const businessConfig: VerticalConfig = {
     adminNav: [
       { id: 'users', name: 'Users', icon: Users, route: '/users', requiredRole: 'admin' },
       { id: 'oauth', name: 'OAuth', icon: Shield, route: '/oauth', requiredRole: 'admin' },
+      { id: 'audit-log', name: 'Audit Log', icon: ScrollText, route: '/settings/audit-log', requiredRole: 'admin' },
       { id: 'ui-customization', name: 'UI Customization', icon: Palette, route: '/settings/organization-customization', requiredRole: 'master_admin' }
     ]
   },

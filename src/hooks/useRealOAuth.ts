@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/DemoAuthContext'
 import { useUserManagement } from '../hooks'
-import { oauthManager, oauthProviders } from '../lib/oauth'
+import { OAUTH_CONNECTIONS_ENABLED, oauthManager, oauthProviders } from '../lib/oauth'
 import type { OAuthConnection } from '../types/oauth'
 
 export const useOAuth = () => {
@@ -13,6 +13,10 @@ export const useOAuth = () => {
 
   // Fetch user's OAuth connections
   const fetchConnections = async () => {
+    if (!OAUTH_CONNECTIONS_ENABLED) {
+      setLoading(false)
+      return
+    }
     if (!user || !userProfile?.organization_id) return
 
     try {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Search, Filter, Download, Trash2, Eye, Edit, Settings, Sparkles } from 'lucide-react'
-import { useDocuments } from '../hooks'
-import { format } from 'date-fns'
+import { useDocuments, useUserManagement } from '../hooks'
+import { format, parseISO } from 'date-fns'
 import DocumentViewer from './DocumentViewer'
 import DocumentEditModal from './DocumentEditModal'
 import DocumentEditor from './DocumentEditor'
@@ -18,6 +18,7 @@ const DocumentList = () => {
   const [showAISearch, setShowAISearch] = useState(false)
   const { documents, loading, error, deleteDocument, downloadDocument } = useDocuments()
   const { user } = useAuth()
+  const { isAdmin } = useUserManagement()
 
   const categories = [
     'all',
@@ -59,6 +60,9 @@ const DocumentList = () => {
     const ext = getFileExtension(filename)
     return ['txt', 'md', 'csv', 'json', 'xml', 'html', 'css', 'js', 'ts', 'jsx', 'tsx'].includes(ext)
   }
+
+  // The database enforces this too: the uploader and admins only.
+  const canDelete = (doc: { uploaded_by?: string | null }) => isAdmin || (!!user && doc.uploaded_by === user.id)
 
   const handleDelete = async (id: string, filePath: string, fileName: string) => {
     if (window.confirm(`Are you sure you want to delete "${fileName}"?`)) {
@@ -144,7 +148,7 @@ const DocumentList = () => {
         <div className="bg-white rounded-lg shadow p-6">
           <div className="text-center py-8">
             <p className="text-red-600 mb-4">Error loading documents: {error}</p>
-            <p className="text-gray-600">Please make sure Supabase is properly configured.</p>
+            <p className="text-gray-600">Refresh the page to try again. If it keeps happening, tell your administrator.</p>
           </div>
         </div>
       </div>
@@ -153,7 +157,7 @@ const DocumentList = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Documents</h2>
           <p className="text-gray-600">Manage and organize your documents</p>
@@ -206,7 +210,7 @@ const DocumentList = () => {
 
           {filteredDocuments.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-gray-500">No documents found. Upload your first document to get started!</p>
+              <p className="text-gray-500">{documents.length === 0 ? 'No documents yet. Upload your first document to get started.' : 'No documents match your search.'}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -253,10 +257,10 @@ const DocumentList = () => {
                         </span>
                       </td>
                       <td className="py-3 px-4 text-gray-600">
-                        {format(new Date(doc.upload_date), 'MMM dd, yyyy')}
+                        {format(parseISO(doc.upload_date), 'MMM dd, yyyy')}
                       </td>
                       <td className="py-3 px-4 text-gray-600">
-                        {doc.expiry_date ? format(new Date(doc.expiry_date), 'MMM dd, yyyy') : 'N/A'}
+                        {doc.expiry_date ? format(parseISO(doc.expiry_date), 'MMM dd, yyyy') : 'N/A'}
                       </td>
                       <td className="py-3 px-4 text-gray-600">{formatFileSize(doc.size)}</td>
                       <td className="py-3 px-4">
@@ -300,13 +304,15 @@ const DocumentList = () => {
                           >
                             <Download size={16} />
                           </button>
-                          <button
-                            onClick={() => handleDelete(doc.id, doc.file_path, doc.name)}
-                            className="p-1 text-gray-400 hover:text-red-600"
-                            title="Delete"
-                          >
-                            <Trash2 size={16} />
-                          </button>
+                          {canDelete(doc) && (
+                            <button
+                              onClick={() => handleDelete(doc.id, doc.file_path, doc.name)}
+                              className="p-1 text-gray-400 hover:text-red-600"
+                              title="Delete"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

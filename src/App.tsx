@@ -31,6 +31,7 @@ import NotificationPreferencesPage from './components/Settings/NotificationPrefe
 import VerticalConfigurationSettings from './components/Settings/VerticalConfigurationSettings'
 import OrganizationCustomizationPage from './components/Settings/OrganizationCustomizationPage'
 import ToolRegistryAdminPage from './components/ToolRegistry/ToolRegistryAdminPage'
+import AuditLogPage from './components/AuditLog/AuditLogPage'
 import ComplianceItemLink from './components/Compliance/ComplianceItemLink'
 import DepartmentLandingCustomizationPage from './components/Settings/DepartmentLandingCustomizationPage'
 import ChatWidget from './components/Chat/ChatWidget'
@@ -64,7 +65,7 @@ function App() {
                   <Navigation />
                   <div className="flex h-screen">
                     <CollapsibleSidebar />
-                    <main className="flex-1 overflow-y-auto bg-white p-8 transition-all duration-300">
+                    <main className="flex-1 min-w-0 overflow-y-auto bg-white p-4 sm:p-8 transition-all duration-300">
                       <Routes>
                         <Route path="/" element={<Dashboard />} />
                         <Route path="/documents" element={<DocumentList />} />
@@ -86,6 +87,7 @@ function App() {
                           </ErrorBoundary>
                         } />
                         <Route path="/settings/tool-registry" element={<ToolRegistryAdminPage />} />
+                        <Route path="/settings/audit-log" element={<AuditLogPage />} />
                         <Route path="/settings/department-landing/:departmentId" element={
                           <ErrorBoundary fallbackMessage="The Department Customization page encountered an error. Please refresh or contact support if the problem persists.">
                             <DepartmentLandingCustomizationPage />

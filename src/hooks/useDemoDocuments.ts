@@ -12,6 +12,7 @@ export interface Document {
   tags: string[]
   description: string | null
   organization_id: string | null
+  uploaded_by?: string | null
   created_at: string
   updated_at: string
 }

@@ -42,11 +42,11 @@ const OperationsPage = () => {
         },
         {
           name: 'Gusto',
-          description: 'Payroll, benefits, and HR with OAuth 2.0 API integration',
+          description: 'Payroll, benefits, and HR',
           url: 'https://gusto.com',
           category: 'Payroll',
           supportsOAuth: true,
-          note: 'Full OAuth 2.0 support with comprehensive API'
+          note: 'API available from the vendor'
         },
         {
           name: 'GuideStone',
@@ -73,7 +73,7 @@ const OperationsPage = () => {
       integrations: [
         {
           name: 'QuickBooks Online',
-          description: 'Complete accounting software with OAuth integration',
+          description: 'Complete accounting software',
           url: 'https://quickbooks.intuit.com',
           category: 'Accounting'
         },
@@ -94,7 +94,7 @@ const OperationsPage = () => {
           note: 'Specialized giving platform with church management features'
         },
         {
-          name: 'Live Your Parable',
+          name: 'Parable',
           description: 'Financial planning and stewardship education platform',
           url: 'https://liveyourparable.com/',
           category: 'Financial Planning',
@@ -118,13 +118,13 @@ const OperationsPage = () => {
       integrations: [
         {
           name: 'Slack',
-          description: 'Team communication with OAuth integration',
+          description: 'Team communication',
           url: 'https://slack.com',
           category: 'Internal'
         },
         {
           name: 'Mailchimp',
-          description: 'Email marketing with OAuth integration',
+          description: 'Email marketing',
           url: 'https://mailchimp.com',
           category: 'Email Marketing'
         },
@@ -242,11 +242,11 @@ const OperationsPage = () => {
       integrations: [
         {
           name: 'YouTube',
-          description: 'Video hosting and management platform with OAuth integration',
+          description: 'Video hosting and management platform',
           url: 'https://www.youtube.com',
           category: 'Video Platform',
           supportsOAuth: true,
-          note: 'Full OAuth support for channel management, video uploads, and analytics'
+          note: 'Opens YouTube in a new tab'
         },
         {
           name: 'Transistor.fm',
@@ -265,13 +265,13 @@ const OperationsPage = () => {
       integrations: [
         {
           name: 'Google Workspace',
-          description: 'Access Gmail, Drive, Calendar, and other Google services with OAuth',
+          description: 'Access Gmail, Drive, Calendar, and other Google services',
           url: 'https://workspace.google.com',
           category: 'Productivity'
         },
         {
           name: 'Google Search Console',
-          description: 'Monitor and optimize your website\'s search performance with OAuth',
+          description: 'Monitor and optimize your website\'s search performance',
           url: 'https://search.google.com/search-console',
           category: 'Analytics'
         },
@@ -379,7 +379,7 @@ const OperationsPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center space-x-4">
           <button
             onClick={() => navigate('/')}
@@ -408,7 +408,7 @@ const OperationsPage = () => {
       <ComplianceSection departmentId={category || null} />
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center">
             <div className={`bg-${config.color}-500 p-3 rounded-lg`}>
@@ -436,22 +436,6 @@ const OperationsPage = () => {
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center">
             <div className={`bg-${config.color}-500 p-3 rounded-lg`}>
-              <BarChart3 className="h-6 w-6 text-white" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">OAuth Ready</p>
-              <p className="text-2xl font-bold text-gray-900">
-                {allIntegrations.filter(int => 
-                  ['Google Workspace', 'Google Search Console', 'QuickBooks Online', 'Slack', 'Mailchimp', 'Gusto', 'YouTube'].includes(int.name)
-                ).length}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center">
-            <div className={`bg-${config.color}-500 p-3 rounded-lg`}>
               <FileText className="h-6 w-6 text-white" />
             </div>
             <div className="ml-4">
@@ -474,13 +458,13 @@ const OperationsPage = () => {
         color={config.color}
       />
 
-      {/* Integration Tools with OAuth Support */}
+      {/* Built-in tool cards */}
       <div className="bg-white rounded-lg shadow p-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">Integration Tools & OAuth Connections</h2>
+            <h2 className="text-xl font-semibold text-gray-900">Tools and Websites</h2>
             <p className="text-sm text-gray-600 mt-1">
-              Secure OAuth integration available for supported services
+              Each card opens the vendor's own website
             </p>
           </div>
           {isMasterAdmin && (
@@ -508,21 +492,13 @@ const OperationsPage = () => {
       {/* Quick Actions */}
       <div className="bg-white rounded-lg shadow p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-6">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <button
             onClick={() => navigate('/upload')}
             className="flex items-center justify-center space-x-2 p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-gray-400 hover:bg-gray-50 transition-colors"
           >
             <FileText className="h-5 w-5 text-gray-600" />
             <span className="text-gray-600 font-medium">Upload Documents</span>
-          </button>
-          
-          <button
-            onClick={() => navigate('/oauth')}
-            className="flex items-center justify-center space-x-2 p-4 border-2 border-dashed border-gray-300 rounded-lg hover:border-gray-400 hover:bg-gray-50 transition-colors"
-          >
-            <Settings className="h-5 w-5 text-gray-600" />
-            <span className="text-gray-600 font-medium">Manage OAuth</span>
           </button>
           
           <button

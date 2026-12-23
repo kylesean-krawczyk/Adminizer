@@ -50,7 +50,7 @@ const RunRemindersButton = () => {
                     Practice mode is on: nothing was sent. The list below is what would have gone out.
                   </p>
                 )}
-                <dl className="grid grid-cols-3 gap-3">
+                <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div><dt className="text-xs text-gray-500">Date (Arizona)</dt><dd>{result.today}</dd></div>
                   <div><dt className="text-xs text-gray-500">Items with dates</dt><dd>{result.itemsChecked}</dd></div>
                   <div><dt className="text-xs text-gray-500">Already sent before</dt><dd>{result.alreadySent}</dd></div>
